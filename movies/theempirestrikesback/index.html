@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Empire Strikes Back</title>
+    <meta name="description" content="The Empire Strikes Back Review MiskOmega">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="The Empire Strikes Back">
+    <meta property="og:description" content="The Empire Strikes Back Review MiskOmega">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Empire Strikes Back">
+    <meta name="twitter:description" content="The Empire Strikes Back Review MiskOmega">
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        
+        :root {
+            --bg:#000000;--fig:#141414;--boxbg:#141414;--border:#262626;--ttl:#ff0000;--text:#ffffff;--sub:#ffffff;--cap:#808080;--lab:#ff0000;--val:#ffffff;--foot:#808080;--link:#d4d4d4;--rbox:#ffc800;--rtext:#ffc800;--bright:#ff0000;--statuscol:#00ff41;
+            
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body{position:relative}.bgwrap{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}.bgfx{position:absolute;inset:-60%;opacity:0.17;transform:rotate(90deg);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'160'%20height%3D'276.92'%20viewBox%3D'0%200%2052%2090'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23ffffff'%20stroke-width%3D'0.49'%3E%3Cpath%20d%3D'M26%2015L52%2030L52%2060L26%2075L0%2060L0%2030Z%20M26%200L26%2015%20M26%2075L26%2090'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0/160px 276.92px}
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: " ";
+            position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0.5;
+            background: linear-gradient(color-mix(in srgb, var(--bright) 5%, transparent) 50%, transparent 50%);
+            background-size: 100% 4px;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        header { padding: 60px 5vw 20px; border-bottom: 1px solid var(--border); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .back { color: var(--bright); text-decoration: none; font-size: 0.8rem; transition: 0.25s; }
+        .back:hover { text-decoration: underline; text-shadow: 0 0 8px var(--bright); }
+        
+        h1 { text-transform: uppercase; letter-spacing: -1px; color: var(--ttl); }
+        .sub { color: var(--sub); font-size: 0.7rem; text-transform: uppercase; margin-top: 6px; }
+        .system-status { margin-top: 10px; font-size: 0.7rem; }
+        .status-link { color: var(--statuscol); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .status-link:hover { color: #fff; text-shadow: 0 0 10px var(--statuscol); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--statuscol); animation: pulse 1.5s infinite; flex-shrink: 0; }
+
+        .main {
+            display: grid; grid-template-columns: 1fr 350px; gap: 40px;
+            padding: 40px 5vw; max-width: 1400px; margin: 0 auto; width: 100%;
+        }
+
+        .log-sec h2 {
+            font-size: 1.2rem; color: var(--h, var(--bright));
+            margin: 30px 0 15px; border-bottom: 1px solid var(--border);
+            padding-bottom: 5px; text-transform: uppercase;
+        }
+        .log-sec.first h2 { margin-top: 0; }
+        .log-sec p, .log-sec ul { line-height: 1.75; margin-bottom: 20px; color: var(--b, var(--text)); font-size: 0.92rem; }
+        .log-sec ul { margin-left: 20px; }
+        .log-sec li { margin-bottom: 6px; }
+        .log-sec code { background: var(--boxbg); border: 1px solid var(--border); color: var(--bright); padding: 1px 6px; font-size: 0.8rem; }
+
+        figure.hero-fig { margin: 0 0 30px; border: 1px solid var(--border); background: var(--fig); }
+        figure.hero-fig img {
+            display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover;
+            
+            transition: 0.4s;
+        }
+        figure.hero-fig:hover img, .pic:hover img, .summary-block:hover .inline-img { filter: none; opacity: 1; }
+        figcaption { padding: 8px 12px; font-size: 0.65rem; color: var(--cap); text-transform: uppercase; }
+
+        .summary-block { display: flex; gap: 25px; margin-bottom: 35px; align-items: flex-start; }
+        .inline-img {
+            width: 250px; aspect-ratio: 16 / 9; border: 1px solid var(--bright);
+            flex-shrink: 0; background: #000; object-fit: cover; opacity: 0.85;
+            
+            transition: 0.4s;
+        }
+        .summary-block p { line-height: 1.75; color: var(--text); font-size: 0.92rem; }
+        .summary-block strong { color: var(--bright); text-transform: uppercase; }
+
+        .related {
+            margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
+            display: flex; flex-wrap: wrap; gap: 12px 48px;
+        }
+        .related a { color: var(--text); text-decoration: none; font-size: 0.85rem; transition: 0.2s; }
+        .related a small { color: var(--link); font-size: 0.65rem; letter-spacing: 1px; margin-right: 12px; text-transform: uppercase; }
+        .related a:hover { color: var(--link); text-shadow: 0 0 8px var(--link); }
+
+        .box { background: var(--boxbg); border: 1px solid var(--border); height: fit-content; position: sticky; top: 20px; }
+        .box-hdr {
+            background: rgba(255, 255, 255, 0.03); padding: 14px; text-align: center;
+            font-weight: 700; text-transform: uppercase; border-bottom: 1px solid var(--border);
+            font-size: 0.9rem; color: var(--bright); letter-spacing: 1px;
+        }
+        .pic { aspect-ratio: 2 / 3; background: #000; border-bottom: 1px solid var(--border); overflow: hidden; }
+        .pic img {
+            width: 100%; height: 100%; object-fit: cover;
+            
+            opacity: 0.85; transition: 0.4s;
+        }
+        .info { padding: 20px; }
+        .r { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+        .l { color: var(--lab); font-weight: 700; text-transform: uppercase; }
+        .v { text-align: right; text-transform: uppercase; color: var(--val); }
+        .rate {
+            margin-top: 15px; padding: 15px; text-align: center;
+            border: 1px solid var(--rbox);
+            background: color-mix(in srgb, var(--rbox) 12%, transparent);
+        }
+        .rate b { display: block; font-size: 1.6rem; color: var(--rtext); margin-top: 4px; }
+        .rate small { font-size: 0.6rem; color: var(--rtext); opacity: 0.75; letter-spacing: 1px; }
+        .rate .rate-sub { display: block; font-size: 0.55rem; color: var(--rtext); margin-top: 6px; letter-spacing: 1px; font-weight: 700; }
+        .box-status {
+            padding: 14px; background: rgba(255, 255, 255, 0.03); text-align: center;
+            font-size: 0.7rem; color: var(--statuscol); border-top: 1px solid var(--border);
+            letter-spacing: 2px; font-weight: 700; text-transform: uppercase;
+        }
+
+        .related a.coming-soon { opacity: 0.65; cursor: not-allowed; }
+        .soon-tag { font-size: 0.55rem; color: #b3b3b3; border: 1px solid var(--border); padding: 1px 5px; margin-left: 6px; letter-spacing: 0.5px; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
+
+        #nsfw-modal {
+            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95);
+            z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(8px);
+            padding: 20px;
+        }
+        .modal-box { background: var(--boxbg); border: 1px solid #ff007a; padding: 40px; max-width: 420px; width: 100%; text-align: center; }
+        .modal-title { color: #ff007a; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; }
+        .modal-btns { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .btn { background: none; border: 1px solid var(--border); color: var(--text); padding: 12px 24px; min-height: 44px; font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+        .btn-yes:hover, .btn-yes:focus-visible { background: #ff007a; border-color: #ff007a; color: #fff; }
+        .btn-no:hover, .btn-no:focus-visible { background: var(--border); }
+
+        footer {
+            margin-top: auto; padding: 80px 5vw; border-top: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+        }
+        footer a { color: #b3b3b3; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.25s; }
+        footer a:hover { color: var(--bright); }
+        footer .foot-sub { font-size: 11px; color: #8f8f8f; letter-spacing: 1px; }
+
+        @media (hover: none) {
+            figure.hero-fig img, .pic img, .inline-img { filter: none; opacity: 1; }
+        }
+        @media (max-width: 900px) {
+            .main { grid-template-columns: 1fr; }
+            .box { order: -1; position: static; }
+            .summary-block { flex-direction: column; }
+            .inline-img { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bgwrap"><div class="bgfx"></div></div>
+    <header>
+        <div class="topbar"><a href="https://www.miskomega.com/tvshows" target="_self" class="back">&lt; [RETURN_TO_TVSHOWS]</a></div>
+        <h1>The Empire Strikes Back</h1>
+        <div class="sub">// Irvin Kershner // 1980</div>
+    </header>
+    <main class="main">
+        <article>
+            <div class="summary-block"><img src="https://picsum.photos/seed/the-empire-strikes-back-inline/1400/600" class="inline-img" alt="The Empire Strikes Back" loading="lazy"><p><strong>Review:</strong> </p></div>
+            <section class="log-sec first"><h2>:: LOG_01 :: </h2></section>
+            <section class="log-sec"><h2>:: LOG_02 :: </h2></section>
+            <div class="related">
+                <a href="https://youtu.be/AYMlad4e3Q4?si=r5MckUJiYGcvYN61" target="_blank" rel="noopener noreferrer"><small>▶ LISTEN</small>Star Wars- The Imperial March (Darth Vader&#39;s Theme) (YouTube)</a>
+                <a href="https://starwars.fandom.com/wiki/Main_Page" target="_blank" rel="noopener noreferrer"><small>↗ READ MORE</small>Wookiepedia</a>
+            </div>
+        </article>
+        <aside class="box">
+            <div class="box-hdr">The Empire Strikes Back</div>
+            <div class="pic"><img src="https://picsum.photos/seed/the-empire-strikes-back-side/600/900" alt="The Empire Strikes Back cover"></div>
+            <div class="info">
+                <div class="r"><span class="l">Creator</span><span class="v">George Lucas</span></div><div class="r"><span class="l">Music</span><span class="v">John Williams</span></div><div class="r"><span class="l">Stars</span><span class="v">Mark Hamill</span></div><div class="r"><span class="l">Co-Star</span><span class="v">Harrison Ford</span></div><div class="r"><span class="l">Runtime</span><span class="v">124 minutes</span></div><div class="r"><span class="l">Genre</span><span class="v">Scifi</span></div><div class="r"><span class="l">Year</span><span class="v">1980</span></div>
+                <div class="rate">
+                    <small>RATING</small>
+                    <b>10/10</b>
+                    
+                </div>
+            </div>
+            <div class="box-status">Status : Complete</div>
+        </aside>
+    </main>
+    <footer>
+        <a href="../miskomega.com/index.html">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
+        <div class="foot-sub">EST. 2026 - MiskOmega</div>
+    </footer>
+    <script>
+        document.querySelectorAll('.coming-soon').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+        const nsfwModal = document.getElementById('nsfw-modal');
+        function closeNsfwModal() {
+            if (!nsfwModal) return;
+            nsfwModal.style.display = 'none';
+            nsfwModal.setAttribute('aria-hidden', 'true');
+        }
+        if (nsfwModal) {
+            nsfwModal.addEventListener('click', e => { if (e.target === nsfwModal) closeNsfwModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && nsfwModal.style.display === 'flex') closeNsfwModal(); });
+        }
+    </script>
+    
+    <script type="application/json" id="misk-editor-state">{"editorType":"article","docTitle":"The Empire Strikes Back","title":"The Empire Strikes Back","subtitle":"// Irvin Kershner // 1980","seoDesc":"The Empire Strikes Back Review MiskOmega","seoUrl":"","seoImg":"","twitterCard":"summary_large_image","retLabel":"[RETURN_TO_TVSHOWS]","retUrl":"https://www.miskomega.com/tvshows","embedSafe":false,"showStatus":false,"statusText":"Live on Kick","statusUrl":"https://kick.com/dvaboi","heroStyle":"summary","imgIn":"","figCap":"FIG_01 // The Matrix","sumLabel":"Review:","sumText":"","boxHeader":"The Empire Strikes Back","imgSide":"","rows":[{"l":"Creator","v":"George Lucas"},{"l":"Music","v":"John Williams"},{"l":"Stars","v":"Mark Hamill"},{"l":"Co-Star","v":"Harrison Ford"},{"l":"Runtime","v":"124 minutes"},{"l":"Genre","v":"Scifi"},{"l":"Year","v":"1980"}],"showRate":true,"rateLabel":"RATING","rating":"10/10","rateSub":"","boxStatus":"Status : Complete","logs":[{"t":"LOG_01 :: ","b":"","hc":"","bc":""},{"t":"LOG_02 :: ","b":"","hc":"","bc":""}],"a1l":"Star Wars- The Imperial March (Darth Vader's Theme) (YouTube)","a1u":"https://youtu.be/AYMlad4e3Q4?si=r5MckUJiYGcvYN61","a2l":"Wookiepedia","a2u":"https://starwars.fandom.com/wiki/Main_Page","links":[],"nsfw":false,"nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"This article contains NSFW content. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"../miskomega.com/index.html","footSub":"EST. 2026 - MiskOmega","favicon":"favicon.png","music":"","bgMode":"pattern","bgImg":"","bgDim":50,"bgPat":"hex","patOp":"17","patSyms":"","hexSize":"160","hexRot":90,"starRot":false,"patAnim":false,"font":"JetBrains Mono","scan":true,"tint":false,"bg":"#000000","surface":"#141414","border":"#262626","bright":"#ff0000","statusCol":"#00ff41","text":"#ffffff","sub":"#ffffff","cap":"#808080","lab":"#ff0000","foot":"#808080","link":"#d4d4d4","rateBox":"#ffc800","rateText":"#ffc800","ttl":"#ff0000","val":"#ffffff","patCol":"#ffffff","boxBg":"#141414","figBg":"#141414","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"figBg_m":"solid","figBg_2":"#ffffff","figBg_t":6,"boxBg_m":"solid","boxBg_2":"#ffffff","boxBg_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"ttl_m":"solid","ttl_2":"#ff7f00","ttl_t":6,"text_m":"solid","text_2":"#ffffff","text_t":6,"sub_m":"solid","sub_2":"#ffffff","sub_t":6,"cap_m":"solid","cap_2":"#ffffff","cap_t":6,"lab_m":"solid","lab_2":"#ff7f00","lab_t":6,"val_m":"solid","val_2":"#ffffff","val_t":6,"foot_m":"solid","foot_2":"#ffffff","foot_t":6,"link_m":"solid","link_2":"#4dbbff","link_t":"1","rateBox_m":"solid","rateBox_2":"#ffffff","rateBox_t":6,"rateText_m":"solid","rateText_2":"#ffffff","rateText_t":6,"bright_m":"solid","bright_2":"#ff7f00","bright_t":6,"statusCol_m":"solid","statusCol_2":"#ffffff","statusCol_t":6}</script>
+</body>
+</html>
