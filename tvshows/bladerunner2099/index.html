@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blade Runner 2099</title>
+    <meta name="description" content="Blade Runner 2099 Review MiskOmega">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Blade Runner 2099">
+    <meta property="og:description" content="Blade Runner 2099 Review MiskOmega">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Blade Runner 2099">
+    <meta name="twitter:description" content="Blade Runner 2099 Review MiskOmega">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <base target="_blank">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        @property --ttl{syntax:'<color>';inherits:true;initial-value:#ff0000}@property --lab{syntax:'<color>';inherits:true;initial-value:#ff0000}@property --bright{syntax:'<color>';inherits:true;initial-value:#ff0000}@keyframes a_ttl{0%,100%{--ttl:#ff0000}50%{--ttl:#ff7f00}}@keyframes a_lab{0%,100%{--lab:#ff0000}50%{--lab:#ff7f00}}@keyframes a_bright{0%,100%{--bright:#ff0000}50%{--bright:#ff7f00}}
+        :root {
+            --bg:#0a0a0a;--fig:#141414;--boxbg:#141414;--border:#262626;--ttl:#ff0000;--text:#ffffff;--sub:#ffffff;--cap:#808080;--lab:#ff0000;--val:#ffffff;--foot:#808080;--link:#d4d4d4;--rbox:#00ff00;--rtext:#00ff00;--bright:#ff0000;--statuscol:#00ff41;
+            animation:a_ttl 6s linear infinite,a_lab 6s linear infinite,a_bright 6s linear infinite;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body{position:relative}#mx{position:absolute;top:0;left:0;z-index:-1;pointer-events:none;opacity:0.8250000000000001}
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: " ";
+            position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0.5;
+            background: linear-gradient(color-mix(in srgb, var(--bright) 5%, transparent) 50%, transparent 50%);
+            background-size: 100% 4px;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        header { padding: 60px 5vw 20px; border-bottom: 1px solid var(--border); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .back { color: var(--bright); text-decoration: none; font-size: 0.8rem; transition: 0.25s; }
+        .back:hover { text-decoration: underline; text-shadow: 0 0 8px var(--bright); }
+        
+        h1 { text-transform: uppercase; letter-spacing: -1px; color: var(--ttl); }
+        .sub { color: var(--sub); font-size: 0.7rem; text-transform: uppercase; margin-top: 6px; }
+        .system-status { margin-top: 10px; font-size: 0.7rem; }
+        .status-link { color: var(--statuscol); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .status-link:hover { color: #fff; text-shadow: 0 0 10px var(--statuscol); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--statuscol); animation: pulse 1.5s infinite; flex-shrink: 0; }
+
+        .main {
+            display: grid; grid-template-columns: 1fr 350px; gap: 40px;
+            padding: 40px 5vw; max-width: 1400px; margin: 0 auto; width: 100%;
+        }
+
+        .log-sec h2 {
+            font-size: 1.2rem; color: var(--h, var(--bright));
+            margin: 30px 0 15px; border-bottom: 1px solid var(--border);
+            padding-bottom: 5px; text-transform: uppercase;
+        }
+        .log-sec.first h2 { margin-top: 0; }
+        .log-sec p, .log-sec ul { line-height: 1.75; margin-bottom: 20px; color: var(--b, var(--text)); font-size: 0.92rem; }
+        .log-sec ul { margin-left: 20px; }
+        .log-sec li { margin-bottom: 6px; }
+        .log-sec code { background: var(--boxbg); border: 1px solid var(--border); color: var(--bright); padding: 1px 6px; font-size: 0.8rem; }
+
+        figure.hero-fig { margin: 0 0 30px; border: 1px solid var(--border); background: var(--fig); }
+        figure.hero-fig img {
+            display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover;
+            
+            transition: 0.4s;
+        }
+        figure.hero-fig:hover img, .pic:hover img, .summary-block:hover .inline-img { filter: none; opacity: 1; }
+        figcaption { padding: 8px 12px; font-size: 0.65rem; color: var(--cap); text-transform: uppercase; }
+
+        .summary-block { display: flex; gap: 25px; margin-bottom: 35px; align-items: flex-start; }
+        .inline-img {
+            width: 250px; aspect-ratio: 16 / 9; border: 1px solid var(--bright);
+            flex-shrink: 0; background: #000; object-fit: cover; opacity: 0.85;
+            
+            transition: 0.4s;
+        }
+        .summary-block p { line-height: 1.75; color: var(--text); font-size: 0.92rem; }
+        .summary-block strong { color: var(--bright); text-transform: uppercase; }
+
+        .related {
+            margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
+            display: flex; flex-wrap: wrap; gap: 12px 48px;
+        }
+        .related a { color: var(--text); text-decoration: none; font-size: 0.85rem; transition: 0.2s; }
+        .related a small { color: var(--link); font-size: 0.65rem; letter-spacing: 1px; margin-right: 12px; text-transform: uppercase; }
+        .related a:hover { color: var(--link); text-shadow: 0 0 8px var(--link); }
+
+        .box { background: var(--boxbg); border: 1px solid var(--border); height: fit-content; position: sticky; top: 20px; }
+        .box-hdr {
+            background: rgba(255, 255, 255, 0.03); padding: 14px; text-align: center;
+            font-weight: 700; text-transform: uppercase; border-bottom: 1px solid var(--border);
+            font-size: 0.9rem; color: var(--bright); letter-spacing: 1px;
+        }
+        .pic { aspect-ratio: 2 / 3; background: #000; border-bottom: 1px solid var(--border); overflow: hidden; }
+        .pic img {
+            width: 100%; height: 100%; object-fit: cover;
+            
+            opacity: 0.85; transition: 0.4s;
+        }
+        .info { padding: 20px; }
+        .r { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+        .l { color: var(--lab); font-weight: 700; text-transform: uppercase; }
+        .v { text-align: right; text-transform: uppercase; color: var(--val); }
+        .rate {
+            margin-top: 15px; padding: 15px; text-align: center;
+            border: 1px solid var(--rbox);
+            background: color-mix(in srgb, var(--rbox) 12%, transparent);
+        }
+        .rate b { display: block; font-size: 1.6rem; color: var(--rtext); margin-top: 4px; }
+        .rate small { font-size: 0.6rem; color: var(--rtext); opacity: 0.75; letter-spacing: 1px; }
+        .rate .rate-sub { display: block; font-size: 0.55rem; color: var(--rtext); margin-top: 6px; letter-spacing: 1px; font-weight: 700; }
+        .box-status {
+            padding: 14px; background: rgba(255, 255, 255, 0.03); text-align: center;
+            font-size: 0.7rem; color: var(--statuscol); border-top: 1px solid var(--border);
+            letter-spacing: 2px; font-weight: 700; text-transform: uppercase;
+        }
+
+        .related a.coming-soon { opacity: 0.65; cursor: not-allowed; }
+        .soon-tag { font-size: 0.55rem; color: #b3b3b3; border: 1px solid var(--border); padding: 1px 5px; margin-left: 6px; letter-spacing: 0.5px; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
+
+        #nsfw-modal {
+            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95);
+            z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(8px);
+            padding: 20px;
+        }
+        .modal-box { background: var(--boxbg); border: 1px solid #ff007a; padding: 40px; max-width: 420px; width: 100%; text-align: center; }
+        .modal-title { color: #ff007a; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; }
+        .modal-btns { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .btn { background: none; border: 1px solid var(--border); color: var(--text); padding: 12px 24px; min-height: 44px; font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+        .btn-yes:hover, .btn-yes:focus-visible { background: #ff007a; border-color: #ff007a; color: #fff; }
+        .btn-no:hover, .btn-no:focus-visible { background: var(--border); }
+
+        footer {
+            margin-top: auto; padding: 80px 5vw; border-top: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+        }
+        footer a { color: #b3b3b3; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.25s; }
+        footer a:hover { color: var(--bright); }
+        footer .foot-sub { font-size: 11px; color: #8f8f8f; letter-spacing: 1px; }
+
+        @media (hover: none) {
+            figure.hero-fig img, .pic img, .inline-img { filter: none; opacity: 1; }
+        }
+        @media (max-width: 900px) {
+            .main { grid-template-columns: 1fr; }
+            .box { order: -1; position: static; }
+            .summary-block { flex-direction: column; }
+            .inline-img { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="mx"></canvas>
+    <header>
+        <div class="topbar"><a href="../miskomega.com_moviesdatabase/index.html" target="_blank" rel="noopener noreferrer" class="back">&lt; [RETURN_TO_TVSHOWS]</a></div>
+        <h1>Blade Runner 2099</h1>
+        <div class="sub">//  Silka Luisa // 2026</div>
+    </header>
+    <main class="main">
+        <article>
+            <div class="summary-block"><img src="https://picsum.photos/seed/blade-runner-2099-inline/1400/600" class="inline-img" alt="Blade Runner 2099" loading="lazy"><p><strong>Review:</strong> Space Hitler didn&#39;t ruin this one. The Music and the Cinematography carried this story all the way to the finish line. It would have gotten a 10 if it wasn&#39;t about making some woke statement about how men suck or something i dunno i liked the &quot;Swoosh and the Womp&quot;</p></div>
+            <section class="log-sec first"><h2>:: LOG_01 :: Matthew Needham</h2><p>Matthew Needham is in this and he&#39;s a brilliant actor steals every scene until he&#39;s finally Mary sued.</p></section>
+            <section class="log-sec"><h2>:: LOG_02 :: Cinematography</h2><p>This show takes a note from the latest Star Wars Movies and TV Shows in that all the shots without any humans on screen. Shots done 100% by the special effects teams, are 10/10 the greatest scifi shit you will ever see.</p></section>
+            <div class="related">
+                <a href="https://www.youtube.com/watch?v=P_7A4WJVhEk&amp;t" target="_blank" rel="noopener noreferrer"><small>▶ LISTEN</small>Blade Runner 2099 Soundtrack Leopold Ross (YouTube)</a>
+                <a href="https://en.wikipedia.org/wiki/Blade_Runner_2099" target="_blank" rel="noopener noreferrer"><small>↗ READ MORE</small>Blade Runner 2099 (Wikipedia)</a>
+            </div>
+        </article>
+        <aside class="box">
+            <div class="box-hdr">Blade Runner 2099</div>
+            <div class="pic"><img src="https://picsum.photos/seed/blade-runner-2099-side/600/900" alt="Blade Runner 2099 cover"></div>
+            <div class="info">
+                <div class="r"><span class="l">Creator</span><span class="v"> Silka Luisa</span></div><div class="r"><span class="l">Music</span><span class="v">Leopold Ross</span></div><div class="r"><span class="l">Stars</span><span class="v">Michelle Yeoh</span></div><div class="r"><span class="l">Co-Star</span><span class="v">Matthew Needham</span></div><div class="r"><span class="l">Episodes</span><span class="v">8</span></div><div class="r"><span class="l">Genre</span><span class="v">Scifi</span></div><div class="r"><span class="l">Year</span><span class="v">2026</span></div>
+                <div class="rate">
+                    <small>RATING</small>
+                    <b>9/10</b>
+                    
+                </div>
+            </div>
+            <div class="box-status">Status : Ongoing</div>
+        </aside>
+    </main>
+    <footer>
+        <a href="../miskomega.com/index.html" target="_blank" rel="noopener noreferrer">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
+        <div class="foot-sub">EST. 2026 - MiskOmega</div>
+    </footer>
+    <script>
+        document.querySelectorAll('.coming-soon').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+        const nsfwModal = document.getElementById('nsfw-modal');
+        function closeNsfwModal() {
+            if (!nsfwModal) return;
+            nsfwModal.style.display = 'none';
+            nsfwModal.setAttribute('aria-hidden', 'true');
+        }
+        if (nsfwModal) {
+            nsfwModal.addEventListener('click', e => { if (e.target === nsfwModal) closeNsfwModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && nsfwModal.style.display === 'flex') closeNsfwModal(); });
+        }
+    </script>
+    <script>(function(){var c=document.getElementById('mx'),x=c.getContext('2d'),W,H,raf,cols=[],RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,A=1&&!RM,R=0,G=24,SY=["▼","■","█","Ÿ"];
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pk(){return SY.length?SY[Math.floor(Math.random()*SY.length)]:''}
+function init(){cancelAnimationFrame(raf);W=c.width=document.body.offsetWidth;H=c.height=document.body.offsetHeight;x.font='16px "JetBrains Mono",monospace';x.textAlign='center';x.textBaseline='middle';cols=[];for(var i=0;i<W/G;i++){var l=rnd(80,260);cols.push({x:i*G+G/2,l:l,v:rnd(.8,2.6),y:rnd(0,H+l),s:pk(),a:rnd(0,6.283)})}draw()}
+function draw(){x.clearRect(0,0,W,H);for(var i=0;i<cols.length;i++){var o=cols[i],g=x.createLinearGradient(0,o.y-o.l,0,o.y);g.addColorStop(0,'rgba(122,0,0,0)');g.addColorStop(.85,'rgba(122,0,0,.45)');g.addColorStop(1,'rgba(122,0,0,1)');x.fillStyle=g;x.fillRect(o.x,o.y-o.l,2,o.l);x.fillStyle='rgb(122,0,0)';x.save();x.translate(o.x+1,o.y);if(R)x.rotate(o.a);if(o.s)x.fillText(o.s,0,0);else x.fillRect(-2,-2,4,4);x.restore();if(A){o.y+=o.v;if(o.y-o.l>H){o.l=rnd(80,260);o.v=rnd(.8,2.6);o.y=0;o.s=pk();o.a=rnd(0,6.283)}}}if(A)raf=requestAnimationFrame(draw)}
+init();
+if(window.ResizeObserver){var t;new ResizeObserver(function(){clearTimeout(t);t=setTimeout(function(){if(W!==document.body.offsetWidth||H!==document.body.offsetHeight)init()},200)}).observe(document.body)}
+})();</script>
+    <script type="application/json" id="misk-editor-state">{"editorType":"article","docTitle":"Blade Runner 2099","title":"Blade Runner 2099","subtitle":"//  Silka Luisa // 2026","seoDesc":"Blade Runner 2099 Review MiskOmega","seoUrl":"","seoImg":"","twitterCard":"summary_large_image","retLabel":"[RETURN_TO_TVSHOWS]","retUrl":"../miskomega.com_moviesdatabase/index.html","embedSafe":true,"showStatus":false,"statusText":"Live on Kick","statusUrl":"https://kick.com/dvaboi","heroStyle":"summary","imgIn":"","figCap":"FIG_01 // The Matrix","sumLabel":"Review:","sumText":"Space Hitler didn't ruin this one. The Music and the Cinematography carried this story all the way to the finish line. It would have gotten a 10 if it wasn't about making some woke statement about how men suck or something i dunno i liked the \"Swoosh and the Womp\"","boxHeader":"Blade Runner 2099","imgSide":"","rows":[{"l":"Creator","v":" Silka Luisa"},{"l":"Music","v":"Leopold Ross"},{"l":"Stars","v":"Michelle Yeoh"},{"l":"Co-Star","v":"Matthew Needham"},{"l":"Episodes","v":"8"},{"l":"Genre","v":"Scifi"},{"l":"Year","v":"2026"}],"showRate":true,"rateLabel":"RATING","rating":"9/10","rateSub":"","boxStatus":"Status : Ongoing","logs":[{"t":"LOG_01 :: Matthew Needham","b":"Matthew Needham is in this and he's a brilliant actor steals every scene until he's finally Mary sued.","hc":"","bc":""},{"t":"LOG_02 :: Cinematography","b":"This show takes a note from the latest Star Wars Movies and TV Shows in that all the shots without any humans on screen. Shots done 100% by the special effects teams, are 10/10 the greatest scifi shit you will ever see.","hc":"","bc":""}],"a1l":"Blade Runner 2099 Soundtrack Leopold Ross (YouTube)","a1u":"https://www.youtube.com/watch?v=P_7A4WJVhEk&t","a2l":"Blade Runner 2099 (Wikipedia)","a2u":"https://en.wikipedia.org/wiki/Blade_Runner_2099","links":[],"nsfw":false,"nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"This article contains NSFW content. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"../miskomega.com/index.html","footSub":"EST. 2026 - MiskOmega","favicon":"favicon.png","music":"","bgMode":"pattern","bgImg":"","bgDim":50,"bgPat":"matrix","patOp":"33","patSyms":"▼■█Ÿ","hexSize":"69","hexRot":0,"starRot":false,"patAnim":true,"font":"JetBrains Mono","scan":true,"tint":false,"bg":"#0a0a0a","surface":"#141414","border":"#262626","bright":"#ff0000","statusCol":"#00ff41","text":"#ffffff","sub":"#ffffff","cap":"#808080","lab":"#ff0000","foot":"#808080","link":"#d4d4d4","rateBox":"#00ff00","rateText":"#00ff00","ttl":"#ff0000","val":"#ffffff","patCol":"#7a0000","boxBg":"#141414","figBg":"#141414","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"figBg_m":"solid","figBg_2":"#ffffff","figBg_t":6,"boxBg_m":"solid","boxBg_2":"#ffffff","boxBg_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"ttl_m":"phase","ttl_2":"#ff7f00","ttl_t":6,"text_m":"solid","text_2":"#ffffff","text_t":6,"sub_m":"solid","sub_2":"#ffffff","sub_t":6,"cap_m":"solid","cap_2":"#ffffff","cap_t":6,"lab_m":"phase","lab_2":"#ff7f00","lab_t":6,"val_m":"solid","val_2":"#ffffff","val_t":6,"foot_m":"solid","foot_2":"#ffffff","foot_t":6,"link_m":"solid","link_2":"#4dbbff","link_t":"1","rateBox_m":"solid","rateBox_2":"#ffffff","rateBox_t":6,"rateText_m":"solid","rateText_2":"#ffffff","rateText_t":6,"bright_m":"phase","bright_2":"#ff7f00","bright_t":6,"statusCol_m":"solid","statusCol_2":"#ffffff","statusCol_t":6}</script>
+</body>
+</html>
