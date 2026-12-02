@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Neon Dodger</title>
+    <meta name="description" content="Neon Dodger — Arcade / Survival">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Play Neon Dodger">
+    <meta property="og:description" content="Neon Dodger — Arcade / Survival">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Play Neon Dodger">
+    <meta name="twitter:description" content="Neon Dodger — Arcade / Survival">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <base target="_blank">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg:#050505;--surface:#0f0f0f;--border:#1e1e1e;--border-active:#404040;--text-main:#ffffff;--text-dim:#808080;--accent:#00ff41;--dva-pink:#ff007a;
+            --scanline-color: color-mix(in srgb, var(--accent) 4%, transparent);
+            
+        }
+        
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: " ";
+            position: fixed; inset: 0;
+            background: linear-gradient(var(--scanline-color) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            z-index: 100; pointer-events: none; opacity: 0.5;
+        }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        header {
+            padding: 60px 5vw 24px 5vw;
+            border-bottom: 1px solid var(--border);
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .nav-back {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 18px;
+            transition: 0.3s;
+        }
+        .nav-back:hover { text-shadow: 0 0 8px var(--accent); }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        h1 { font-size: 2rem; text-transform: uppercase; letter-spacing: -1px; }
+        .badge {
+            font-size: 0.65rem;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            padding: 3px 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        .sub {
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+        .status-link {
+            font-size: 0.7rem; color: var(--accent); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; transition: 0.3s;
+        }
+        .status-link:hover { color: #fff; text-shadow: 0 0 10px var(--accent); }
+
+        main.game-wrap {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 28px 5vw 50px 5vw;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        /* ARCADE STAGE */
+        .stage-shell {
+            position: relative;
+            z-index: 101;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+            transition: border-color 0.25s;
+        }
+        .stage-shell.focused, .stage-shell:hover {
+            border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+        }
+        .stage-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.45);
+        }
+        .stage-hint {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stage-hint .led {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--text-dim);
+            transition: background 0.25s, box-shadow 0.25s;
+        }
+        .stage-shell.focused .stage-hint { color: var(--text-main); }
+        .stage-shell.focused .stage-hint .led {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+        .stage-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+        .stage-btn {
+            background: var(--bg);
+            border: 1px solid var(--border-active);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.68rem;
+            padding: 6px 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .stage-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .stage-btn.main { border-color: var(--accent); color: var(--accent); }
+        .stage-btn.main:hover { background: var(--accent); color: #000; }
+
+        .stage-viewport {
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            width: 100%; aspect-ratio: 16 / 9;
+        }
+        .stage-viewport iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: #000;
+        }
+        .stage-shell:fullscreen, .stage-shell:-webkit-full-screen {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            border: 0;
+        }
+        .stage-shell:fullscreen .stage-viewport,
+        .stage-shell:-webkit-full-screen .stage-viewport {
+            width: 100% !important;
+            max-width: none !important;
+            height: auto !important;
+            aspect-ratio: auto !important;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* INFO GRID */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 28px;
+            align-items: start;
+        }
+        .notes-col, .meta-col { display: flex; flex-direction: column; gap: 24px; }
+        .panel-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 22px;
+        }
+        .panel-box h2 {
+            font-size: 0.9rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .rich-text h3 {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin: 18px 0 8px;
+        }
+        .rich-text p {
+            font-size: 0.82rem;
+            line-height: 1.75;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+        .rich-text p:last-child, .rich-text ul:last-child { margin-bottom: 0; }
+        .rich-text ul {
+            margin: 0 0 14px 18px;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            color: var(--text-main);
+        }
+        .rich-text li { margin-bottom: 5px; }
+        .rich-text code {
+            background: var(--bg);
+            border: 1px solid var(--border-active);
+            color: var(--accent);
+            padding: 1px 6px;
+            font-size: 0.75rem;
+        }
+
+        .ctrl-list { display: flex; flex-direction: column; gap: 8px; }
+        .ctrl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.76rem;
+        }
+        .ctrl-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        kbd.ctrl-key {
+            background: var(--bg);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 3px 8px;
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .ctrl-act { color: var(--text-main); text-align: right; }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.76rem;
+        }
+        .info-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        .info-l { color: var(--text-dim); font-weight: 700; text-transform: uppercase; }
+        .info-v { color: var(--text-main); text-align: right; text-transform: uppercase; }
+
+        .banner-fig {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .banner-fig img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 21 / 9;
+            object-fit: cover;
+            
+            transition: 0.4s;
+        }
+        .banner-fig:hover img { filter: none; }
+        .banner-fig figcaption {
+            padding: 8px 12px;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            border-top: 1px solid var(--border);
+        }
+
+        a:focus-visible, button:focus-visible, .stage-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        #nsfw-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.95); z-index: 2000;
+            justify-content: center; align-items: center; backdrop-filter: blur(8px);
+            padding: 20px;
+        }
+        .modal-box {
+            background: var(--surface); border: 1px solid var(--dva-pink);
+            padding: 40px; max-width: 420px; width: 100%; text-align: center;
+            box-shadow: 0 0 24px color-mix(in srgb, var(--dva-pink) 25%, transparent);
+        }
+        .modal-title { color: var(--dva-pink); font-weight: 700; margin-bottom: 10px; text-transform: uppercase; }
+        .modal-btns { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            background: none; border: 1px solid var(--border-active);
+            color: var(--text-main); padding: 12px 24px; min-height: 44px;
+            font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .btn-yes:hover, .btn-yes:focus-visible { background: var(--dva-pink); border-color: var(--dva-pink); color: #fff; }
+        .btn-no:hover, .btn-no:focus-visible { background: var(--border-active); color: #fff; }
+
+        footer {
+            margin-top: auto; padding: 70px 5vw; border-top: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; gap: 16px;
+        }
+        footer a { color: #b3b3b3; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.25s; }
+        footer a:hover { color: #ffffff; }
+        footer .foot-sub { font-size: 11px; color: #8f8f8f; letter-spacing: 1px; }
+
+        @media (hover: none) {
+            .banner-fig img { filter: none; }
+        }
+        @media (max-width: 900px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .stage-viewport { width: 100% !important; }
+            .stage-btn { min-height: 40px; padding: 8px 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <a href="https://www.miskomega.com/games" target="_blank" rel="noopener noreferrer" class="nav-back">&lt; [RETURN TO GAMES]</a>
+        <div class="title-row">
+            <h1>Neon Dodger</h1>
+            <span class="badge">v0.1 // PLAYABLE</span>
+        </div>
+        <div class="sub">// Arcade / Survival // BY MiskOmega</div>
+    </header>
+
+    <main class="game-wrap">
+        <div class="stage-shell" id="stage-shell">
+            <div class="stage-bar">
+                <div class="stage-hint" id="stage-hint"><span class="led"></span><span>CLICK GAME STAGE TO FOCUS CONTROLS &amp; ENABLE AUDIO</span></div>
+                <div class="stage-actions">
+                <button type="button" class="stage-btn" id="btn-reload" title="Restart game">&#8635; RELOAD</button>
+                <button type="button" class="stage-btn main" id="btn-fs" title="Toggle fullscreen">&#9974; FULLSCREEN</button>
+                </div>
+            </div>
+            <div class="stage-viewport" id="stage-viewport">
+                <iframe id="game-frame" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;
+&lt;title&gt;NEON DODGER // DEMO&lt;/title&gt;
+&lt;style&gt;
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#020408;color:#00ff41;font-family:monospace;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#hud{position:fixed;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:14px;pointer-events:none;text-shadow:0 0 8px #00ff41}
+#msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.6);text-align:center}
+button{background:none;border:1px solid #00ff41;color:#00ff41;padding:8px 18px;font-family:monospace;cursor:pointer;text-transform:uppercase}
+button:hover{background:#00ff41;color:#000}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;div id=&quot;hud&quot;&gt;&lt;span id=&quot;sc&quot;&gt;SCORE: 0000&lt;/span&gt;&lt;span&gt;WASD / ARROWS TO MOVE &amp;bull; SPACE TO DASH&lt;/span&gt;&lt;/div&gt;
+&lt;div id=&quot;msg&quot;&gt;&lt;h2&gt;NEON DODGER // DEMO&lt;/h2&gt;&lt;p style=&quot;color:#888;font-size:12px&quot;&gt;Click Start or press Space to test controls inside the stage&lt;/p&gt;&lt;button id=&quot;go&quot;&gt;START GAME&lt;/button&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#39;c&#39;),x=c.getContext(&#39;2d&#39;),sc=document.getElementById(&#39;sc&#39;),msg=document.getElementById(&#39;msg&#39;);
+let W,H,px,py,score=0,alive=false,dash=0,obs=[],keys={};
+function resize(){W=c.width=innerWidth;H=c.height=innerHeight;if(!alive){px=W/2;py=H/2;}}
+addEventListener(&#39;resize&#39;,resize);resize();
+addEventListener(&#39;keydown&#39;,e=&gt;{const k=e.key.toLowerCase();if([&#39;arrowup&#39;,&#39;arrowdown&#39;,&#39;arrowleft&#39;,&#39;arrowright&#39;,&#39; &#39;].includes(k))e.preventDefault();keys[k]=true;if(k===&#39; &#39;&amp;&amp;!alive)start();if(k===&#39; &#39;&amp;&amp;alive&amp;&amp;dash&lt;=0)dash=12;});
+addEventListener(&#39;keyup&#39;,e=&gt;{keys[e.key.toLowerCase()]=false;});
+function start(){alive=true;score=0;obs=[];px=W/2;py=H/2;msg.style.display=&#39;none&#39;;}
+document.getElementById(&#39;go&#39;).onclick=start;
+function loop(){
+  x.fillStyle=&#39;rgba(2,4,8,0.25)&#39;;x.fillRect(0,0,W,H);
+  x.strokeStyle=&#39;rgba(0,255,65,0.06)&#39;;for(let i=0;i&lt;W;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}
+  for(let j=0;j&lt;H;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
+  if(alive){
+    const sp=dash&gt;0?9:4.5;if(dash&gt;0)dash--;
+    if(keys[&#39;w&#39;]||keys[&#39;arrowup&#39;])py-=sp;if(keys[&#39;s&#39;]||keys[&#39;arrowdown&#39;])py+=sp;
+    if(keys[&#39;a&#39;]||keys[&#39;arrowleft&#39;])px-=sp;if(keys[&#39;d&#39;]||keys[&#39;arrowright&#39;])px+=sp;
+    px=Math.max(12,Math.min(W-12,px));py=Math.max(12,Math.min(H-12,py));
+    if(Math.random()&lt;0.08)obs.push({x:Math.random()*W,y:-14,vy:2+Math.random()*3.5,r:8+Math.random()*10});
+    score++;sc.textContent=&#39;SCORE: &#39;+String(score).padStart(4,&#39;0&#39;);
+    x.fillStyle=&#39;#ff007a&#39;;
+    for(let i=obs.length-1;i&gt;=0;i--){
+      const o=obs[i];o.y+=o.vy;x.fillRect(o.x-o.r/2,o.y-o.r/2,o.r,o.r);
+      if(Math.hypot(o.x-px,o.y-py)&lt;o.r/2+10){alive=false;msg.style.display=&#39;flex&#39;;msg.querySelector(&#39;h2&#39;).textContent=&#39;GAME OVER // SCORE &#39;+score;}
+      if(o.y&gt;H+20)obs.splice(i,1);
+    }
+    x.fillStyle=dash&gt;0?&#39;#38bdf8&#39;:&#39;#00ff41&#39;;x.fillRect(px-8,py-8,16,16);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" allow="fullscreen; pointer-lock; gamepad; autoplay" allowfullscreen title="Neon Dodger"></iframe>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="notes-col">
+                
+                
+            <section class="panel-box notes-box">
+                <h2>:: HOW TO PLAY &amp; DEV NOTES</h2>
+                <div class="rich-text">
+                <p>Dodge incoming <strong>neon hazards</strong> and survive as long as possible.</p>
+                <h3>:: DEV NOTES</h3><ul><li>Click inside the stage once to capture keyboard input and audio.</li><li>Use the <strong>Reload</strong> button above the stage anytime for a clean restart.</li><li>Press <code>SPACE</code> for a short speed burst.</li></ul>
+                </div>
+            </section>
+            </div>
+            <aside class="meta-col">
+                
+            <section class="panel-box">
+                <h2>:: CONTROLS</h2>
+                <div class="ctrl-list">
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">W A S D / ARROWS</kbd>
+                        <span class="ctrl-act">Move character</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">SPACE</kbd>
+                        <span class="ctrl-act">Dash / Start</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">F / BUTTON</kbd>
+                        <span class="ctrl-act">Toggle Fullscreen</span>
+                    </div>
+                </div>
+            </section>
+                
+            <section class="panel-box">
+                <h2>:: SYSTEM INFO</h2>
+                <div class="info-row"><span class="info-l">TITLE</span><span class="info-v">Neon Dodger</span></div>
+                <div class="info-row"><span class="info-l">AUTHOR</span><span class="info-v">MiskOmega</span></div>
+                <div class="info-row"><span class="info-l">BUILD</span><span class="info-v">v0.1 // PLAYABLE</span></div>
+                <div class="info-row"><span class="info-l">ENGINE MODE</span><span class="info-v">SINGLE-FILE HTML5</span></div>
+                <div class="info-row"><span class="info-l">STAGE</span><span class="info-v">16:9</span></div>
+            </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <a href="https://www.miskomega.com" target="_blank" rel="noopener noreferrer">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
+        <div class="foot-sub">EST. 2026 - MiskOmega</div>
+    </footer>
+
+    <script>
+        (function() {
+            const shell = document.getElementById('stage-shell');
+            const frame = document.getElementById('game-frame');
+            const btnFs = document.getElementById('btn-fs');
+            const btnReload = document.getElementById('btn-reload');
+            const LOCK_SCROLL = true;
+            const IS_EMBED = true;
+            const SCROLL_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', ' ']);
+
+            function focusGame() {
+                shell.classList.add('focused');
+                try { frame.focus(); if (frame.contentWindow) frame.contentWindow.focus(); } catch (e) {}
+            }
+
+            shell.addEventListener('pointerdown', focusGame);
+            window.addEventListener('blur', function() {
+                if (document.activeElement === frame) shell.classList.add('focused');
+            });
+            window.addEventListener('pointerdown', function(e) {
+                if (!shell.contains(e.target)) shell.classList.remove('focused');
+            });
+
+            if (LOCK_SCROLL) {
+                window.addEventListener('keydown', function(e) {
+                    const tag = (document.activeElement && document.activeElement.tagName) || '';
+                    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+                    if (SCROLL_KEYS.has(e.code) || SCROLL_KEYS.has(e.key)) {
+                        e.preventDefault();
+                        focusGame();
+                    }
+                }, { passive: false });
+            }
+
+            if (btnReload) {
+                btnReload.addEventListener('click', function() {
+                    if (IS_EMBED) {
+                        const code = frame.getAttribute('srcdoc') || frame.getAttribute('data-srcdoc') || '';
+                        frame.removeAttribute('srcdoc');
+                        setTimeout(function() { frame.setAttribute('srcdoc', code); focusGame(); }, 20);
+                    } else {
+                        const u = frame.getAttribute('src') || frame.getAttribute('data-src') || '';
+                        try { frame.contentWindow.location.reload(); }
+                        catch (e) { frame.setAttribute('src', u); }
+                        focusGame();
+                    }
+                });
+            }
+
+            function updateFsBtn() {
+                if (!btnFs) return;
+                const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                btnFs.innerHTML = active ? '&#10005; EXIT FULLSCREEN' : '&#9974; FULLSCREEN';
+            }
+
+            if (btnFs) {
+                btnFs.addEventListener('click', function() {
+                    const active = document.fullscreenElement || document.webkitFullscreenElement;
+                    if (active) {
+                        (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+                    } else {
+                        const req = shell.requestFullscreen || shell.webkitRequestFullscreen || frame.requestFullscreen;
+                        if (req) req.call(shell);
+                    }
+                    focusGame();
+                });
+                document.addEventListener('fullscreenchange', updateFsBtn);
+                document.addEventListener('webkitfullscreenchange', updateFsBtn);
+            }
+
+            const nsfwModal = document.getElementById('nsfw-modal');
+            function closeNsfwModal() {
+                if (!nsfwModal) return;
+                nsfwModal.style.display = 'none';
+                nsfwModal.setAttribute('aria-hidden', 'true');
+            }
+            window.confirmNSFW = function() {
+                closeNsfwModal();
+                if (IS_EMBED && frame.hasAttribute('data-srcdoc')) {
+                    frame.setAttribute('srcdoc', frame.getAttribute('data-srcdoc'));
+                } else if (!IS_EMBED && frame.hasAttribute('data-src')) {
+                    frame.setAttribute('src', frame.getAttribute('data-src'));
+                }
+                focusGame();
+            };
+            if (nsfwModal) {
+                nsfwModal.addEventListener('click', function(e) { if (e.target === nsfwModal) closeNsfwModal(); });
+                document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && nsfwModal.style.display === 'flex') closeNsfwModal(); });
+            }
+        })();
+    </script>
+    
+    <script type="application/json" id="misk-editor-state">{"editorType":"game","sourceMode":"embed","gameUrl":"./game/index.html","embedHtml":"__FROM_SRCDOC__","aspectPreset":"16:9","customW":1280,"customH":720,"showFullscreen":true,"showReload":true,"showHint":true,"hintText":"CLICK GAME STAGE TO FOCUS CONTROLS & ENABLE AUDIO","lockScrollKeys":true,"docTitle":"Play Neon Dodger","title":"Neon Dodger","subtitle":"Arcade / Survival","seoDesc":"","seoUrl":"","seoImg":"","twitterCard":"summary_large_image","badge":"v0.1 // PLAYABLE","author":"MiskOmega","retLabel":"[RETURN TO GAMES]","retUrl":"https://www.miskomega.com/games","embedSafe":true,"showStatus":false,"statusText":"Live on Kick // 24-7","statusUrl":"https://kick.com/dvaboi","controls":[{"key":"W A S D / ARROWS","action":"Move character"},{"key":"SPACE","action":"Dash / Start"},{"key":"F / BUTTON","action":"Toggle Fullscreen"}],"notesTitle":"HOW TO PLAY & DEV NOTES","notes":"Dodge incoming **neon hazards** and survive as long as possible.\n\n## DEV NOTES\n- Click inside the stage once to capture keyboard input and audio.\n- Use the **Reload** button above the stage anytime for a clean restart.\n- Press `SPACE` for a short speed burst.","bannerUrl":"","bannerCap":"FIG_01 // GAMEPLAY PREVIEW","tint":false,"nsfw":false,"nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"This interactive game contains NSFW content. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"https://www.miskomega.com","footSub":"EST. 2026 - MiskOmega","favicon":"favicon.png","music":"","bgMode":"color","bgImg":"","bgDim":50,"bgPat":"hex","patOp":12,"patSyms":"","hexSize":52,"hexRot":0,"starRot":false,"patAnim":true,"font":"JetBrains Mono","scan":true,"bg":"#050505","surface":"#0f0f0f","border":"#1e1e1e","borderActive":"#404040","textMain":"#ffffff","textDim":"#808080","accent":"#00ff41","dvaPink":"#ff007a","patCol":"#00ff41","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"surface_m":"solid","surface_2":"#ffffff","surface_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"borderActive_m":"solid","borderActive_2":"#ffffff","borderActive_t":6,"textMain_m":"solid","textMain_2":"#ffffff","textMain_t":6,"textDim_m":"solid","textDim_2":"#ffffff","textDim_t":6,"accent_m":"solid","accent_2":"#ffffff","accent_t":6,"dvaPink_m":"solid","dvaPink_2":"#ffffff","dvaPink_t":6}</script>
+</body>
+</html>
