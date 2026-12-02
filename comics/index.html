@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>miskomega.com/comics</title>
+    <meta name="description" content="MiskOmega database catalog, rankings, and archive.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="miskomega.com/comics">
+    <meta property="og:description" content="MiskOmega database catalog, rankings, and archive.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="miskomega.com/comics">
+    <meta name="twitter:description" content="MiskOmega database catalog, rankings, and archive.">
+    
+    <base target="_blank">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg:#050505;--surface:#0f0f0f;--border:#1e1e1e;--border-active:#404040;--text-main:#ffffff;--text-dim:#808080;--terminal-green:#00ff41;--dva-pink:#ff007a;
+            --scanline-color: rgba(0, 255, 65, 0.03);
+            
+        }
+        
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body::before {
+            content: " ";
+            position: fixed; inset: 0;
+            background: linear-gradient(var(--scanline-color) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            z-index: 100; pointer-events: none; opacity: 0.5;
+        }
+
+        header { padding: 80px 5vw 20px 5vw; border-bottom: 1px solid var(--border); }
+        
+        .nav-back { color: var(--terminal-green); text-decoration: none; font-size: 0.8rem; display: inline-block; margin-bottom: 20px; transition: 0.3s; }
+        .nav-back:hover { text-shadow: 0 0 8px var(--terminal-green); }
+        h1 { font-size: 1.8rem; text-transform: uppercase; }
+
+        .status-link {
+            font-size: 0.7rem; color: var(--terminal-green); text-decoration: none;
+            display: flex; align-items: center; gap: 12px; margin-top: 10px; transition: 0.3s;
+        }
+        .status-link:hover { color: #fff; text-shadow: 0 0 10px var(--terminal-green); }
+
+        .line-divider {
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px; width: 100%; position: relative;
+        }
+        .line-divider::after {
+            content: attr(data-id);
+            position: absolute; right: 0; top: -15px;
+            font-size: 10px; color: var(--text-dim); text-transform: uppercase;
+            background: var(--bg); padding-left: 10px;
+        }
+        .line-divider.center::after {
+            right: auto; left: 50%; transform: translateX(-50%);
+            padding: 0 10px;
+        }
+        .line-divider.left-align::after {
+            right: auto; left: 0; transform: none;
+            padding-left: 0; padding-right: 10px;
+        }
+        
+        .content-area { padding: 40px 5vw 0 5vw; }
+        .data-header {
+            display: grid; grid-template-columns: 1fr 120px 100px;
+            font-size: 0.7rem;
+            padding: 10px 20px; color: var(--text-dim);
+            text-transform: uppercase; border-bottom: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+        .stat-col { text-align: center; color: var(--text-dim); font-weight: 700; }
+
+        section { padding: 0 5vw 60px 5vw; width: 100%; }
+        .media-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+        .media-item {
+            display: grid; grid-template-columns: 1fr 120px 100px;
+            padding: 20px;
+            background: var(--surface); text-decoration: none;
+            color: inherit; align-items: center; position: relative; transition: 0.2s;
+            --accent: var(--text-dim);
+        }
+        .media-item:hover {
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            border-left: 4px solid var(--accent);
+            padding-left: 16px;
+        }
+        .media-preview {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 60px; height: 80px; right: 250px; background-size: cover; border: 1px solid var(--border);
+            opacity: 0; transition: 0.3s; z-index: 10; pointer-events: none;
+        }
+        .media-item:hover .media-preview { opacity: 1; right: 230px; }
+
+        .compact-list .media-item { padding: 6px 20px; }
+        .compact-list .media-item:hover { padding-left: 16px; }
+        .compact-list .media-item > div:not(.media-preview) {
+            display: flex; align-items: baseline; gap: 10px; overflow: hidden; white-space: nowrap;
+        }
+        .compact-list .m-title { font-size: 0.8rem; }
+        .compact-list .m-sub { display: inline; margin-top: 0; font-size: 0.65rem; opacity: 0.7; }
+        .compact-list .media-preview { width: 40px; height: 40px; right: 230px; }
+        .compact-list .media-item:hover .media-preview { right: 210px; }
+
+        .m-title { font-weight: 700; color: var(--text-main); text-transform: uppercase; font-size: 1.1rem; }
+        .m-sub { color: var(--text-dim); font-size: 0.6rem; text-transform: uppercase; margin-top: 4px; display: block; }
+        .m-rating { font-size: 0.9rem; text-align: right; font-weight: 700; color: var(--accent); }
+        .m-media { font-size: 0.7rem; text-align: right; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+        .m-status {
+            font-size: 0.7rem; text-align: right; text-transform: uppercase;
+            color: var(--text-dim);
+        }
+        .m-stat-val { font-size: 0.75rem; text-align: center; color: var(--text-dim); }
+        .media-item:hover .m-stat-val { color: #fff; }
+        .m-egg { font-size: 0.65rem; color: var(--text-dim); text-align: right; text-transform: uppercase; font-weight: 700; }
+        .m-dex { font-size: 0.7rem; color: var(--accent); text-align: right; text-transform: uppercase; font-weight: 700; }
+  
+
+        .tag-nsfw {
+            color: var(--dva-pink); font-size: 0.6rem; border: 1px solid var(--dva-pink);
+            padding: 1px 4px; margin-left: 10px; vertical-align: middle;
+        }
+        .soon-tag {
+            color: #b3b3b3; font-size: 0.55rem; border: 1px solid var(--border-active);
+            padding: 1px 5px; margin-left: 8px; vertical-align: middle; letter-spacing: 0.5px;
+        }
+        .media-item.coming-soon { opacity: 0.72; cursor: not-allowed; }
+
+        .cat-banner {
+            display: none; align-items: center; justify-content: space-between; gap: 12px;
+            margin: 20px 5vw 0 5vw; padding: 10px 16px;
+            border: 1px solid var(--terminal-green);
+            background: color-mix(in srgb, var(--terminal-green) 8%, var(--surface));
+            font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .cat-banner button {
+            background: none; border: 1px solid var(--terminal-green); color: var(--terminal-green);
+            padding: 6px 12px; font-family: inherit; font-size: 0.68rem; cursor: pointer;
+            text-transform: uppercase; min-height: 34px;
+        }
+        .cat-banner button:hover { background: var(--terminal-green); color: #000; }
+
+        a:focus-visible, button:focus-visible, .media-item:focus-visible {
+            outline: 2px solid var(--accent, var(--terminal-green));
+            outline-offset: -2px;
+        }
+
+        #nsfw-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.95); z-index: 1000;
+            justify-content: center; align-items: center; backdrop-filter: blur(10px);
+            padding: 20px;
+        }
+        .modal-box { background: var(--surface); border: 1px solid var(--dva-pink); padding: 40px; max-width: 400px; width: 100%; text-align: center; }
+        .btn { background: none; border: 1px solid var(--border-active); color: var(--text-main); padding: 12px 30px; min-height: 44px; cursor: pointer; transition: 0.3s; margin: 10px; font-family: inherit; }
+        .btn-yes:hover, .btn-yes:focus-visible { background: var(--dva-pink); border-color: var(--dva-pink); color: #fff; }
+        .btn-no:hover, .btn-no:focus-visible { background: var(--border-active); }
+
+        footer { margin-top: auto; padding: 80px 5vw; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        footer a { color: #b3b3b3; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.25s; }
+        footer a:hover { color: #ffffff; }
+        footer .foot-sub { font-size: 11px; color: #8f8f8f; letter-spacing: 1px; }
+
+        @media (hover: none) {
+            .media-preview { display: none; }
+        }
+        @media (max-width: 700px) {
+            header { padding-top: 56px; }
+            .media-preview { display: none; }
+            .data-header, .media-item { padding: 14px 12px; }
+            .m-title { font-size: 0.92rem; }
+            .compact-list .media-item > div:not(.media-preview) { white-space: normal; flex-wrap: wrap; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    
+    <div id="nsfw-modal" role="dialog" aria-modal="true" aria-labelledby="nsfw-modal-title" aria-describedby="nsfw-modal-desc" aria-hidden="true">
+        <div class="modal-box">
+            <div id="nsfw-modal-title" style="color: var(--dva-pink); font-weight: 700; margin-bottom: 10px;">!! WARNING: ADULT ONLY !!</div>
+            <p id="nsfw-modal-desc" style="font-size: 0.8rem; color: #b3b3b3;">Accessing restricted visual data. Are you 18+?</p>
+            <div class="modal-btns">
+                <button type="button" class="btn btn-yes" onclick="confirmNSFW()">YES</button>
+                <button type="button" class="btn btn-no" onclick="closeModal()">NO</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <a href="https://www.miskomega.com/" target="_blank" rel="noopener noreferrer" class="nav-back">&lt; [RETURN HOME]</a>
+        <h1>Comics</h1>
+        <div class="system-status">
+            <a href="https://kick.com/dvaboi" class="status-link" target="_blank" rel="noopener noreferrer">
+                <div style="width: 8px; height: 8px; background: var(--terminal-green); border-radius: 50%; animation: pulse 1.5s infinite; flex-shrink: 0;"></div>
+                Live on Kick
+            </a>
+        </div>
+    </header>
+
+    <div id="cat-banner" class="cat-banner" role="status">
+        <span id="cat-banner-text"></span>
+        <button type="button" id="cat-clear">SHOW ALL</button>
+    </div>
+
+
+
+    <div class="content-area">
+        <div class="data-header">
+            <span>TITLE / DIRECTOR</span>
+            <span style="text-align: right;">RATING</span>
+            <span style="text-align: right;">STATUS</span>
+        </div>
+    </div>
+
+    <section>
+        <div class="line-divider" data-id="Omega Team"></div>
+        <div class="media-list">
+            <a href="#" aria-disabled="true" class="media-item coming-soon" style="--accent: #808080;">
+                
+                <div>
+                    <span class="m-title">OMEGA TEAM 01 <span class="soon-tag">COMING SOON</span></span>
+                    <span class="m-sub"></span>
+                </div>
+                <span class="m-rating"></span>
+                <span class="m-status"></span>
+            </a>
+            <a href="#" aria-disabled="true" class="media-item coming-soon" style="--accent: #808080;">
+                
+                <div>
+                    <span class="m-title">OMEGA TEAM 02 <span class="soon-tag">COMING SOON</span></span>
+                    <span class="m-sub"></span>
+                </div>
+                <span class="m-rating"></span>
+                <span class="m-status"></span>
+            </a>
+            <a href="#" aria-disabled="true" class="media-item coming-soon" style="--accent: #808080;">
+                
+                <div>
+                    <span class="m-title">Sora Videos <span class="soon-tag">COMING SOON</span></span>
+                    <span class="m-sub"></span>
+                </div>
+                <span class="m-rating"></span>
+                <span class="m-status"></span>
+            </a>
+        </div>
+    </section>
+
+    <section>
+        <div class="line-divider" data-id="Asuka Bazooka"></div>
+        <div class="media-list">
+            <a href="#" aria-disabled="true" class="media-item coming-soon" style="--accent: #808080;">
+                
+                <div>
+                    <span class="m-title">Asuka Bazooka 01 <span class="soon-tag">COMING SOON</span></span>
+                    <span class="m-sub"></span>
+                </div>
+                <span class="m-rating"></span>
+                <span class="m-status"></span>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <a href="../miskomega.com/index.html" target="_blank" rel="noopener noreferrer">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
+        <div class="foot-sub">EST. 2026 - MiskOmega</div>
+    </footer>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const lists = document.querySelectorAll('.random-list');
+            lists.forEach(list => {
+                const items = Array.from(list.children);
+                for (let i = items.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [items[i], items[j]] = [items[j], items[i]];
+                }
+                items.forEach(item => list.appendChild(item));
+            });
+
+            // Optional ?category= query filter (e.g. from Links Hub database cards)
+            const params = new URLSearchParams(window.location.search);
+            const catRaw = (params.get('category') || '').trim();
+            if (catRaw) {
+                const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                const want = norm(catRaw);
+                const secs = Array.from(document.querySelectorAll('section'));
+                let matched = 0;
+                secs.forEach(sec => {
+                    const div = sec.querySelector('.line-divider');
+                    const id = norm(div ? div.getAttribute('data-id') : '');
+                    if (id && (id === want || id.includes(want) || want.includes(id))) {
+                        matched++;
+                    }
+                });
+                if (matched > 0) {
+                    secs.forEach(sec => {
+                        const div = sec.querySelector('.line-divider');
+                        const id = norm(div ? div.getAttribute('data-id') : '');
+                        const keep = id && (id === want || id.includes(want) || want.includes(id));
+                        sec.style.display = keep ? '' : 'none';
+                    });
+                    const banner = document.getElementById('cat-banner');
+                    const bText = document.getElementById('cat-banner-text');
+                    if (banner && bText) {
+                        bText.textContent = 'CATEGORY FILTER: ' + catRaw.toUpperCase();
+                        banner.style.display = 'flex';
+                        document.getElementById('cat-clear').onclick = () => {
+                            secs.forEach(sec => sec.style.display = '');
+                            banner.style.display = 'none';
+                            if (window.history && window.history.replaceState) {
+                                window.history.replaceState({}, '', window.location.pathname);
+                            }
+                        };
+                    }
+                }
+            }
+        });
+
+        document.querySelectorAll('.coming-soon').forEach(link => {
+            link.addEventListener('click', e => e.preventDefault());
+        });
+
+        let pendingUrl = "";
+        let lastTrigger = null;
+        const nsfwModal = document.getElementById('nsfw-modal');
+        document.querySelectorAll('.nsfw-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                lastTrigger = this;
+                pendingUrl = this.getAttribute('href');
+                nsfwModal.style.display = 'flex';
+                nsfwModal.setAttribute('aria-hidden', 'false');
+                const yesBtn = nsfwModal.querySelector('.btn-yes');
+                if (yesBtn) yesBtn.focus();
+            });
+        });
+
+        function closeModal() {
+            nsfwModal.style.display = 'none';
+            nsfwModal.setAttribute('aria-hidden', 'true');
+            pendingUrl = "";
+            if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+        }
+        function confirmNSFW() {
+            const url = pendingUrl;
+            closeModal();
+            if (url && url !== '#') window.open(url, '_blank', 'noopener,noreferrer');
+        }
+        nsfwModal.addEventListener('click', (e) => { if (e.target === nsfwModal) closeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nsfwModal.style.display === 'flex') closeModal(); });
+    </script>
+    
+    <script type="application/json" id="misk-editor-state">{"editorType":"gallery","layoutPreset":"standard","col1Label":"TITLE / DIRECTOR","col2Label":"RATING","col3Label":"STATUS","col1Label1":"DATABASE LOGS","pkNameLabel":"POKEMON","pkGroupLabel":"EGG GROUP","pkDexLabel":"DEX #","pkStatLabels":"HP,ATK,DEF,SPA,SPD,SPE","docTitle":"miskomega.com/comics","heading":"Comics","seoDesc":"MiskOmega database catalog, rankings, and archive.","seoUrl":"","seoImg":"","twitterCard":"summary_large_image","retLabel":"[RETURN HOME]","retUrl":"https://www.miskomega.com/","embedSafe":true,"showStatus":true,"statusText":"Live on Kick","statusUrl":"https://kick.com/dvaboi","nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"Accessing restricted visual data. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"../miskomega.com/index.html","footSub":"EST. 2026 - MiskOmega","favicon":"","music":"","bgMode":"color","bgImg":"","bgDim":50,"bgPat":"matrix","patOp":12,"patSyms":"","hexSize":52,"hexRot":90,"starRot":false,"patAnim":false,"font":"JetBrains Mono","scan":true,"sections":[{"name":"Omega Team","align":"right","compact":false,"randomize":false,"aboveHeader":false,"defaultColor":"#00aaff","items":[{"title":"OMEGA TEAM 01","sub":"","url":"","unavailable":false,"newTab":false,"accent":"#00aaff","col2":"","col2Color":"","col2UseAccent":false,"col3":"","col3Color":"","preview":"","nsfw":false,"articleRow":false,"stats":["0","0","0","0","0","0"],"egg":"","dex":""},{"title":"OMEGA TEAM 02","sub":"","url":"","unavailable":false,"newTab":false,"accent":"#00aaff","col2":"","col2Color":"","col2UseAccent":false,"col3":"","col3Color":"","preview":"","nsfw":false,"articleRow":false,"stats":["0","0","0","0","0","0"],"egg":"","dex":""},{"title":"Sora Videos","sub":"","url":"","unavailable":false,"newTab":false,"accent":"#00aaff","col2":"","col2Color":"","col2UseAccent":false,"col3":"","col3Color":"","preview":"","nsfw":false,"articleRow":false,"stats":["0","0","0","0","0","0"],"egg":"","dex":""}]},{"name":"Asuka Bazooka","align":"right","compact":false,"randomize":false,"aboveHeader":false,"defaultColor":"#00aaff","items":[{"title":"Asuka Bazooka 01","sub":"","url":"","unavailable":false,"newTab":false,"accent":"#00aaff","col2":"","col2Color":"","col2UseAccent":false,"col3":"","col3Color":"","preview":"","nsfw":false,"articleRow":false,"stats":["0","0","0","0","0","0"],"egg":"","dex":""}]}],"bg":"#050505","surface":"#0f0f0f","border":"#1e1e1e","borderActive":"#404040","textMain":"#ffffff","textDim":"#808080","termGreen":"#00ff41","dvaPink":"#ff007a","patCol":"#ff007a","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"surface_m":"solid","surface_2":"#ffffff","surface_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"borderActive_m":"solid","borderActive_2":"#ffffff","borderActive_t":6,"textMain_m":"solid","textMain_2":"#ffffff","textMain_t":6,"textDim_m":"solid","textDim_2":"#ffffff","textDim_t":6,"termGreen_m":"solid","termGreen_2":"#ffffff","termGreen_t":6,"dvaPink_m":"solid","dvaPink_2":"#ffffff","dvaPink_t":6,"carouselLabel":"","cardMin":280,"zoomScale":2.5,"hideUnvisited":true,"tint":false,"navBack":"#00ff00","statusCol":"#00ff00","nsfwCol":"#ff007a","activeAccent":"#ff77bb","navBack_m":"solid","navBack_2":"#ffffff","navBack_t":6,"statusCol_m":"solid","statusCol_2":"#ffffff","statusCol_t":6,"nsfwCol_m":"solid","nsfwCol_2":"#ffffff","nsfwCol_t":6}</script>
+</body>
+</html>
