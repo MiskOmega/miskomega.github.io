@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play NEON RUNNER</title>
+    <meta name="description" content="Neon Runner — Arcade / Shooter / Side Scroller / Endless">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Play NEON RUNNER">
+    <meta property="og:description" content="Neon Runner — Arcade / Shooter / Side Scroller / Endless">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Play NEON RUNNER">
+    <meta name="twitter:description" content="Neon Runner — Arcade / Shooter / Side Scroller / Endless">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <base target="_blank">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg:#050505;--surface:#0f0f0f;--border:#1e1e1e;--border-active:#404040;--text-main:#ffffff;--text-dim:#808080;--accent:#ff007f;--dva-pink:#ff007a;
+            --scanline-color: color-mix(in srgb, var(--accent) 4%, transparent);
+            
+        }
+        
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: " ";
+            position: fixed; inset: 0;
+            background: linear-gradient(var(--scanline-color) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            z-index: 100; pointer-events: none; opacity: 0.5;
+        }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        header {
+            padding: 60px 5vw 24px 5vw;
+            border-bottom: 1px solid var(--border);
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .nav-back {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 18px;
+            transition: 0.3s;
+        }
+        .nav-back:hover { text-shadow: 0 0 8px var(--accent); }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        h1 { font-size: 2rem; text-transform: uppercase; letter-spacing: -1px; }
+        .badge {
+            font-size: 0.65rem;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            padding: 3px 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        .sub {
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+        .status-link {
+            font-size: 0.7rem; color: var(--accent); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; transition: 0.3s;
+        }
+        .status-link:hover { color: #fff; text-shadow: 0 0 10px var(--accent); }
+
+        main.game-wrap {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 28px 5vw 50px 5vw;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        /* ARCADE STAGE */
+        .stage-shell {
+            position: relative;
+            z-index: 101;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+            transition: border-color 0.25s;
+        }
+        .stage-shell.focused, .stage-shell:hover {
+            border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+        }
+        .stage-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.45);
+        }
+        .stage-hint {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stage-hint .led {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--text-dim);
+            transition: background 0.25s, box-shadow 0.25s;
+        }
+        .stage-shell.focused .stage-hint { color: var(--text-main); }
+        .stage-shell.focused .stage-hint .led {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+        .stage-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+        .stage-btn {
+            background: var(--bg);
+            border: 1px solid var(--border-active);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.68rem;
+            padding: 6px 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .stage-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .stage-btn.main { border-color: var(--accent); color: var(--accent); }
+        .stage-btn.main:hover { background: var(--accent); color: #000; }
+
+        .stage-viewport {
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            width: 100%; aspect-ratio: 16 / 9;
+        }
+        .stage-viewport iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: #000;
+        }
+        .stage-shell:fullscreen, .stage-shell:-webkit-full-screen {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            border: 0;
+        }
+        .stage-shell:fullscreen .stage-viewport,
+        .stage-shell:-webkit-full-screen .stage-viewport {
+            width: 100% !important;
+            max-width: none !important;
+            height: auto !important;
+            aspect-ratio: auto !important;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* INFO GRID */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 28px;
+            align-items: start;
+        }
+        .notes-col, .meta-col { display: flex; flex-direction: column; gap: 24px; }
+        .panel-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 22px;
+        }
+        .panel-box h2 {
+            font-size: 0.9rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .rich-text h3 {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin: 18px 0 8px;
+        }
+        .rich-text p {
+            font-size: 0.82rem;
+            line-height: 1.75;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+        .rich-text p:last-child, .rich-text ul:last-child { margin-bottom: 0; }
+        .rich-text ul {
+            margin: 0 0 14px 18px;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            color: var(--text-main);
+        }
+        .rich-text li { margin-bottom: 5px; }
+        .rich-text code {
+            background: var(--bg);
+            border: 1px solid var(--border-active);
+            color: var(--accent);
+            padding: 1px 6px;
+            font-size: 0.75rem;
+        }
+
+        .ctrl-list { display: flex; flex-direction: column; gap: 8px; }
+        .ctrl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.76rem;
+        }
+        .ctrl-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        kbd.ctrl-key {
+            background: var(--bg);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 3px 8px;
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .ctrl-act { color: var(--text-main); text-align: right; }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.76rem;
+        }
+        .info-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        .info-l { color: var(--text-dim); font-weight: 700; text-transform: uppercase; }
+        .info-v { color: var(--text-main); text-align: right; text-transform: uppercase; }
+
+        .banner-fig {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .banner-fig img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 21 / 9;
+            object-fit: cover;
+            
+            transition: 0.4s;
+        }
+        .banner-fig:hover img { filter: none; }
+        .banner-fig figcaption {
+            padding: 8px 12px;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            border-top: 1px solid var(--border);
+        }
+
+        a:focus-visible, button:focus-visible, .stage-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        #nsfw-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.95); z-index: 2000;
+            justify-content: center; align-items: center; backdrop-filter: blur(8px);
+            padding: 20px;
+        }
+        .modal-box {
+            background: var(--surface); border: 1px solid var(--dva-pink);
+            padding: 40px; max-width: 420px; width: 100%; text-align: center;
+            box-shadow: 0 0 24px color-mix(in srgb, var(--dva-pink) 25%, transparent);
+        }
+        .modal-title { color: var(--dva-pink); font-weight: 700; margin-bottom: 10px; text-transform: uppercase; }
+        .modal-btns { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            background: none; border: 1px solid var(--border-active);
+            color: var(--text-main); padding: 12px 24px; min-height: 44px;
+            font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .btn-yes:hover, .btn-yes:focus-visible { background: var(--dva-pink); border-color: var(--dva-pink); color: #fff; }
+        .btn-no:hover, .btn-no:focus-visible { background: var(--border-active); color: #fff; }
+
+        footer {
+            margin-top: auto; padding: 70px 5vw; border-top: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; gap: 16px;
+        }
+        footer a { color: #b3b3b3; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.25s; }
+        footer a:hover { color: #ffffff; }
+        footer .foot-sub { font-size: 11px; color: #8f8f8f; letter-spacing: 1px; }
+
+        @media (hover: none) {
+            .banner-fig img { filter: none; }
+        }
+        @media (max-width: 900px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .stage-viewport { width: 100% !important; }
+            .stage-btn { min-height: 40px; padding: 8px 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <a href="https://www.miskomega.com/games" target="_blank" rel="noopener noreferrer" class="nav-back">&lt; [RETURN TO GAMES]</a>
+        <div class="title-row">
+            <h1>Neon Runner</h1>
+            <span class="badge">v0.1 // PLAYABLE</span>
+        </div>
+        <div class="sub">// Arcade / Shooter / Side Scroller / Endless // BY MiskOmega</div>
+    </header>
+
+    <main class="game-wrap">
+        <div class="stage-shell" id="stage-shell">
+            <div class="stage-bar">
+                <div class="stage-hint" id="stage-hint"><span class="led"></span><span>CLICK GAME STAGE TO FOCUS CONTROLS &amp; ENABLE AUDIO</span></div>
+                <div class="stage-actions">
+                <button type="button" class="stage-btn" id="btn-reload" title="Restart game">&#8635; RELOAD</button>
+                <button type="button" class="stage-btn main" id="btn-fs" title="Toggle fullscreen">&#9974; FULLSCREEN</button>
+                </div>
+            </div>
+            <div class="stage-viewport" id="stage-viewport">
+                <iframe id="game-frame" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;Neon Runner: Sector Protocol&lt;/title&gt;
+    &lt;style&gt;
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #050505;
+            font-family: &#39;Consolas&#39;, monospace;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #game-container {
+            position: relative;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            border: 2px solid #333;
+        }
+
+        canvas {
+            display: block;
+            image-rendering: pixelated;
+            background-color: #020205;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            pointer-events: none;
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .hud-item {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 15px;
+            border: 1px solid #444;
+            border-radius: 4px;
+        }
+
+        #interact-prompt {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #00ff00;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #00ff00;
+            padding: 10px 20px;
+            font-size: 24px;
+            display: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px #00ff00;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.8; transform: translateX(-50%) scale(1); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+            100% { opacity: 0.8; transform: translateX(-50%) scale(1); }
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;div id=&quot;game-container&quot;&gt;
+        &lt;canvas id=&quot;gameCanvas&quot;&gt;&lt;/canvas&gt;
+        
+        &lt;div id=&quot;ui-layer&quot;&gt;
+            &lt;div class=&quot;hud-item&quot; style=&quot;color: #ff0055;&quot; id=&quot;health-disp&quot;&gt;HP: 100%&lt;/div&gt;
+            &lt;div class=&quot;hud-item&quot; style=&quot;color: #ffff00;&quot; id=&quot;sector-disp&quot;&gt;SECTOR: 1&lt;/div&gt;
+            &lt;div class=&quot;hud-item&quot; style=&quot;color: #00ff00;&quot; id=&quot;ammo-disp&quot;&gt;ENERGY: 100%&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div id=&quot;interact-prompt&quot;&gt;[E] ENTER GATEWAY&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;script&gt;
+        /**
+         * NEON RUNNER: SECTOR PROTOCOL
+         * - Single Screen / Room Based
+         * - Procedural City Generation
+         * - Voxel Enemies
+         */
+
+        const canvas = document.getElementById(&#39;gameCanvas&#39;);
+        const ctx = canvas.getContext(&#39;2d&#39;);
+
+        // --- CONSTANTS ---
+        const GRID_W = 128;
+        const GRID_H = 64;
+        const CELL_SIZE = 10; // 1280x640 resolution
+        
+        canvas.width = GRID_W * CELL_SIZE;
+        canvas.height = GRID_H * CELL_SIZE;
+
+        const TILE = {
+            AIR: 0,
+            WALL: 1,       // Indestructible border
+            PLATFORM: 2,   // Jump-through (Red)
+            GROUND: 3,     // Solid floor
+            DOOR_PREV: 4,  // Left Portal
+            DOOR_NEXT: 5,  // Right Portal
+            BG_WALL: 6,    // Building Facade (Non-solid)
+            BG_WINDOW: 7,  // Lit Window (Non-solid)
+            NEON_TRIM: 8   // Decorative
+        };
+
+        const PALETTE = {
+            [TILE.WALL]: &#39;#050505&#39;,
+            [TILE.PLATFORM]: &#39;#ff0055&#39;,
+            [TILE.GROUND]: &#39;#1a1a1a&#39;,
+            [TILE.DOOR_PREV]: &#39;#0055ff&#39;,
+            [TILE.DOOR_NEXT]: &#39;#ff5500&#39;,
+            [TILE.BG_WALL]: &#39;#0a0a12&#39;,
+            [TILE.BG_WINDOW]: &#39;#112233&#39;,
+            [TILE.NEON_TRIM]: &#39;#00ffff&#39;
+        };
+
+        // --- GAME STATE ---
+        const keys = { w:false, a:false, s:false, d:false, space:false, shift:false, e:false, mouse:false };
+        const mousePos = { x:0, y:0 };
+        
+        let currentSector = 1;
+        const sectors = new Map();
+        
+        let grid = new Int8Array(GRID_W * GRID_H);
+        
+        let player = {
+            x: 100, y: 100, w: 14, h: 24,
+            vx: 0, vy: 0,
+            hp: 100, energy: 100,
+            grounded: false,
+            facingRight: true,
+            frame: 0
+        };
+        
+        let projectiles = [];
+        let particles = [];
+        let enemies = [];
+        let skyline = []; // Background city data
+        let stars = [];
+        let nearbyDoor = null;
+
+        // --- INPUT ---
+        window.addEventListener(&#39;keydown&#39;, e =&gt; {
+            const k = e.key.toLowerCase();
+            if(keys[k] !== undefined) keys[k] = true;
+            if(e.code === &#39;Space&#39;) keys.space = true;
+            if(e.code === &#39;ShiftLeft&#39;) keys.shift = true;
+        });
+        window.addEventListener(&#39;keyup&#39;, e =&gt; {
+            const k = e.key.toLowerCase();
+            if(keys[k] !== undefined) keys[k] = false;
+            if(e.code === &#39;Space&#39;) keys.space = false;
+            if(e.code === &#39;ShiftLeft&#39;) keys.shift = false;
+            
+            if(k === &#39;e&#39; &amp;&amp; nearbyDoor) transitionLevel(nearbyDoor);
+        });
+        window.addEventListener(&#39;mousedown&#39;, () =&gt; keys.mouse = true);
+        window.addEventListener(&#39;mouseup&#39;, () =&gt; keys.mouse = false);
+        window.addEventListener(&#39;mousemove&#39;, e =&gt; {
+            const rect = canvas.getBoundingClientRect();
+            mousePos.x = e.clientX - rect.left;
+            mousePos.y = e.clientY - rect.top;
+        });
+
+        // --- GENERATION ---
+
+        function generateSkyline() {
+            const skylineData = [];
+            let x = 0;
+            while(x &lt; GRID_W * CELL_SIZE) {
+                const w = Math.random() * 60 + 40;
+                const h = Math.random() * 200 + 100;
+                skylineData.push({x, w, h});
+                x += w + Math.random() * 10 - 5;
+            }
+            return skylineData;
+        }
+
+        function generateSector(id) {
+            const newData = new Int8Array(GRID_W * GRID_H);
+            const newEnemies = [];
+
+            // 1. Floor (Base)
+            for(let x=0; x&lt;GRID_W; x++) {
+                for(let y=GRID_H-4; y&lt;GRID_H; y++) newData[y*GRID_W+x] = TILE.GROUND;
+            }
+
+            // 2. Barrier Walls (Foreground Buildings)
+            const wallWidth = 6;
+            
+            // Left Barrier
+            for(let x=0; x&lt;wallWidth; x++) {
+                for(let y=0; y&lt;GRID_H-4; y++) {
+                    // Randomly lit windows in the solid wall
+                    if(Math.random() &gt; 0.95 &amp;&amp; x &gt; 1 &amp;&amp; x &lt; wallWidth-1 &amp;&amp; y &gt; 10) {
+                        newData[y*GRID_W+x] = TILE.BG_WINDOW; // Visual window
+                    } else {
+                        newData[y*GRID_W+x] = TILE.WALL; // Solid
+                    }
+                }
+            }
+
+            // Right Barrier
+            const rightWallX = GRID_W - wallWidth;
+            for(let x=rightWallX; x&lt;GRID_W; x++) {
+                for(let y=0; y&lt;GRID_H-4; y++) {
+                    if(Math.random() &gt; 0.95 &amp;&amp; x &gt; rightWallX+1 &amp;&amp; x &lt; GRID_W-2 &amp;&amp; y &gt; 10) {
+                        newData[y*GRID_W+x] = TILE.BG_WINDOW;
+                    } else {
+                        newData[y*GRID_W+x] = TILE.WALL;
+                    }
+                }
+            }
+
+            // 3. Doors (Embedded in barriers)
+            // Prev Door (Left) - Only if not sector 1
+            if (id &gt; 1) {
+                // Carve into the right face of the left wall
+                placeDoor(newData, wallWidth - 2, GRID_H - 8, TILE.DOOR_PREV);
+            }
+
+            // Next Door (Right)
+            // Carve into the left face of the right wall
+            placeDoor(newData, rightWallX - 1, GRID_H - 8, TILE.DOOR_NEXT);
+
+
+            // 4. Middle City Generation
+            let bx = wallWidth + 2;
+            const endX = rightWallX - 2;
+
+            while(bx &lt; endX - 6) {
+                const bWidth = Math.floor(Math.random() * 8) + 6; // 6-14 wide
+                
+                // Stop if we are too close to the right wall
+                if (bx + bWidth &gt;= endX) break;
+
+                const bHeight = Math.floor(Math.random() * 30) + 10;
+                
+                // Draw Background Building (Non-solid)
+                const roofY = GRID_H - 4 - bHeight;
+                for(let x=bx; x&lt;bx+bWidth; x++) {
+                    for(let y=roofY; y&lt;GRID_H-4; y++) {
+                        if(x &gt; bx &amp;&amp; x &lt; bx+bWidth-1 &amp;&amp; y &gt; roofY+2 &amp;&amp; y &lt; GRID_H-6 &amp;&amp; (x+y)%3 !== 0) {
+                            newData[y*GRID_W+x] = TILE.BG_WINDOW;
+                        } else {
+                            newData[y*GRID_W+x] = TILE.BG_WALL;
+                        }
+                    }
+                    // Roof Platform
+                    newData[roofY*GRID_W+x] = TILE.PLATFORM;
+                }
+
+                // Spacing for next building
+                bx += bWidth + Math.floor(Math.random() * 6) + 4;
+            }
+
+            // 5. Floating Platforms &amp; Enemies
+            const numPlats = 6;
+            for(let i=0; i&lt;numPlats; i++) {
+                const w = 6;
+                const x = Math.floor(Math.random() * (GRID_W - wallWidth*2 - 10)) + wallWidth + 5;
+                const y = Math.floor(Math.random() * 30) + 15;
+                
+                // Ensure we don&#39;t overwrite walls
+                if (x &lt; wallWidth || x + w &gt; rightWallX) continue;
+
+                for(let k=0; k&lt;w; k++) newData[y*GRID_W + x + k] = TILE.PLATFORM;
+                
+                // Spawn Enemy on platform
+                if(Math.random() &gt; 0.4) {
+                    newEnemies.push(new HunterKiller((x + w/2) * CELL_SIZE, (y - 5) * CELL_SIZE));
+                }
+            }
+
+            // Spawn Air Enemy
+            newEnemies.push(new HunterKiller(GRID_W/2 * CELL_SIZE, 100));
+
+            return { grid: newData, enemies: newEnemies, skyline: generateSkyline() };
+        }
+
+        function placeDoor(data, x, y, type) {
+            // 3x4 Doorway
+            for(let dy=0; dy&lt;4; dy++) {
+                for(let dx=0; dx&lt;3; dx++) {
+                    // We overwrite whatever is there (WALL or AIR)
+                    data[(y+dy)*GRID_W + (x+dx)] = type;
+                }
+            }
+            // Add Neon Trim above
+            data[(y-1)*GRID_W + x] = TILE.NEON_TRIM;
+            data[(y-1)*GRID_W + x+1] = TILE.NEON_TRIM;
+            data[(y-1)*GRID_W + x+2] = TILE.NEON_TRIM;
+        }
+
+        // --- ENEMIES (VOXEL) ---
+
+        class HunterKiller {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.w = 30; this.h = 20; // 3x2 CELL visual
+                this.vx = 0; this.vy = 0;
+                this.hp = 40;
+                this.anchorY = y;
+                this.timer = Math.random() * 100;
+                this.active = true;
+                
+                // Voxel Shape (6x4 grid of 5px blocks)
+                this.shape = [
+                    [0,1,1,1,1,0],
+                    [1,1,2,2,1,1],
+                    [1,1,2,2,1,1],
+                    [0,1,0,0,1,0]
+                ]; // 1=Hull, 2=Core
+            }
+
+            update() {
+                // Hover
+                this.y = this.anchorY + Math.sin(Date.now() * 0.003 + this.timer) * 30;
+                
+                // Aggro
+                const dx = player.x - this.x;
+                const dy = player.y - this.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+
+                if (dist &lt; 400) {
+                    this.vx += dx * 0.001;
+                    if (this.vx &gt; 2) this.vx = 2;
+                    if (this.vx &lt; -2) this.vx = -2;
+                    
+                    // Shoot
+                    if (Math.random() &gt; 0.97) {
+                        const angle = Math.atan2(dy, dx);
+                        projectiles.push({
+                            x: this.x + 15, y: this.y + 10,
+                            vx: Math.cos(angle) * 4, vy: Math.sin(angle) * 4,
+                            life: 100, friendly: false, color: &#39;#ff0000&#39;, size: 6
+                        });
+                    }
+                }
+                this.vx *= 0.95;
+                this.x += this.vx;
+            }
+
+            draw(ctx) {
+                const blockSize = 5;
+                for(let r=0; r&lt;4; r++) {
+                    for(let c=0; c&lt;6; c++) {
+                        if(this.shape[r][c] === 1) {
+                            ctx.fillStyle = &#39;#222&#39;;
+                            ctx.fillRect(this.x + c*blockSize, this.y + r*blockSize, blockSize, blockSize);
+                            ctx.strokeStyle = &#39;#444&#39;;
+                            ctx.strokeRect(this.x + c*blockSize, this.y + r*blockSize, blockSize, blockSize);
+                        } else if (this.shape[r][c] === 2) {
+                            ctx.fillStyle = `rgba(255, 0, 0, ${0.5 + Math.random()*0.5})`; // Pulsing Core
+                            ctx.fillRect(this.x + c*blockSize, this.y + r*blockSize, blockSize, blockSize);
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- LEVEL MANAGEMENT ---
+
+        function loadLevel(id, entryPoint) {
+            // Save state
+            if (currentSector &gt; 0 &amp;&amp; sectors.has(currentSector)) {
+                const sectorData = sectors.get(currentSector);
+                sectorData.enemies = enemies; 
+            }
+
+            currentSector = id;
+            if (!sectors.has(id)) sectors.set(id, generateSector(id));
+
+            const data = sectors.get(id);
+            grid = data.grid;
+            enemies = data.enemies; 
+            skyline = data.skyline;
+
+            // Positioning
+            player.vx = 0; 
+            player.vy = 0;
+            
+            const wallWidth = 6;
+            
+            if (entryPoint === &#39;left&#39;) {
+                // Spawn near Left Door (coming from Previous)
+                // Just to the right of the left wall
+                player.x = (wallWidth + 2) * CELL_SIZE;
+                player.y = (GRID_H - 12) * CELL_SIZE;
+            } else {
+                // Spawn near Right Door (coming from Next/Backtracking)
+                // Just to the left of the right wall
+                player.x = (GRID_W - wallWidth - 4) * CELL_SIZE;
+                player.y = (GRID_H - 12) * CELL_SIZE;
+            }
+
+            projectiles = [];
+            particles = [];
+            document.getElementById(&#39;sector-disp&#39;).innerText = `SECTOR: ${id}`;
+        }
+
+        // --- PHYSICS ---
+
+        function getTileAtPx(x, y) {
+            const gx = Math.floor(x / CELL_SIZE);
+            const gy = Math.floor(y / CELL_SIZE);
+            if (gx &lt; 0 || gx &gt;= GRID_W || gy &lt; 0 || gy &gt;= GRID_H) return TILE.WALL;
+            return grid[gy * GRID_W + gx];
+        }
+
+        function updatePhysics() {
+            const accel = keys.shift ? 0.8 : 0.4;
+            const maxSpeed = keys.shift ? 6 : 4;
+            
+            if (keys.a) { player.vx -= accel; player.facingRight = false; }
+            if (keys.d) { player.vx += accel; player.facingRight = true; }
+            
+            player.vx *= 0.85;
+            player.vy += 0.3; // Gravity
+
+            if (keys.space &amp;&amp; player.grounded) {
+                player.vy = -7;
+                player.grounded = false;
+            }
+
+            player.x += player.vx;
+            checkCollisions(true);
+            player.y += player.vy;
+            player.grounded = false;
+            checkCollisions(false);
+
+            // Interaction
+            const centerTile = getTileAtPx(player.x + player.w/2, player.y + player.h/2);
+            const prompt = document.getElementById(&#39;interact-prompt&#39;);
+            
+            if (centerTile === TILE.DOOR_NEXT) {
+                nearbyDoor = &#39;next&#39;;
+                prompt.style.display = &#39;block&#39;;
+                prompt.innerText = `[E] ENTER SECTOR ${currentSector + 1}`;
+                prompt.style.color = &#39;#ff5500&#39;;
+                prompt.style.borderColor = &#39;#ff5500&#39;;
+            } else if (centerTile === TILE.DOOR_PREV &amp;&amp; currentSector &gt; 1) {
+                nearbyDoor = &#39;prev&#39;;
+                prompt.style.display = &#39;block&#39;;
+                prompt.innerText = `[E] RETURN TO SECTOR ${currentSector - 1}`;
+                prompt.style.color = &#39;#0055ff&#39;;
+                prompt.style.borderColor = &#39;#0055ff&#39;;
+            } else {
+                nearbyDoor = null;
+                prompt.style.display = &#39;none&#39;;
+            }
+
+            // Shoot
+            if (keys.mouse &amp;&amp; player.energy &gt; 2 &amp;&amp; Math.random() &gt; 0.8) {
+                player.energy -= 2;
+                const angle = Math.atan2(mousePos.y - player.y, mousePos.x - player.x);
+                projectiles.push({
+                    x: player.x + player.w/2, 
+                    y: player.y + player.h/2, 
+                    vx: Math.cos(angle)*10, 
+                    vy: Math.sin(angle)*10,
+                    life: 40, friendly: true, color: &#39;#00ffff&#39;, size: 4
+                });
+            }
+            if(player.energy &lt; 100) player.energy += 0.5;
+        }
+
+        function checkCollisions(horizontal) {
+            const top = player.y;
+            const bottom = player.y + player.h;
+            const left = player.x;
+            const right = player.x + player.w;
+
+            const topLeft = getTileAtPx(left, top);
+            const topRight = getTileAtPx(right, top);
+            const bottomLeft = getTileAtPx(left, bottom);
+            const bottomRight = getTileAtPx(right, bottom);
+
+            if (horizontal) {
+                if (isSolid(getTileAtPx(right, top + 5)) || isSolid(getTileAtPx(right, bottom - 5))) {
+                    player.vx = 0;
+                    player.x = (Math.floor(right / CELL_SIZE) * CELL_SIZE) - player.w - 0.1;
+                } else if (isSolid(getTileAtPx(left, top + 5)) || isSolid(getTileAtPx(left, bottom - 5))) {
+                    player.vx = 0;
+                    player.x = (Math.floor(left / CELL_SIZE) + 1) * CELL_SIZE + 0.1;
+                }
+            } else {
+                if (player.vy &gt; 0) { 
+                    if (isSolid(bottomLeft) || isSolid(bottomRight) || 
+                       (isPlatform(bottomLeft) &amp;&amp; (bottom % CELL_SIZE) &lt; 8) || 
+                       (isPlatform(bottomRight) &amp;&amp; (bottom % CELL_SIZE) &lt; 8)) {
+                        player.vy = 0;
+                        player.grounded = true;
+                        player.y = Math.floor(bottom / CELL_SIZE) * CELL_SIZE - player.h;
+                    }
+                } else if (player.vy &lt; 0) { 
+                    if (isSolid(topLeft) || isSolid(topRight)) {
+                        player.vy = 0;
+                        player.y = (Math.floor(top / CELL_SIZE) + 1) * CELL_SIZE;
+                    }
+                }
+            }
+        }
+
+        function isSolid(t) { return t === TILE.WALL || t === TILE.GROUND; }
+        function isPlatform(t) { return t === TILE.PLATFORM; }
+
+        function transitionLevel(type) {
+            if(type === &#39;next&#39;) loadLevel(currentSector + 1, &#39;left&#39;);
+            else loadLevel(currentSector - 1, &#39;right&#39;);
+        }
+
+        // --- RENDERING ---
+
+        function drawStars() {
+            ctx.fillStyle = &#39;#fff&#39;;
+            stars.forEach(s =&gt; {
+                ctx.globalAlpha = Math.random();
+                ctx.fillRect(s.x, s.y, s.size, s.size);
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function drawSkyline() {
+            ctx.fillStyle = &#39;#0a0a15&#39;;
+            skyline.forEach(b =&gt; {
+                ctx.fillRect(b.x, canvas.height - b.h, b.w, b.h);
+                // Windows
+                ctx.fillStyle = &#39;#112&#39;;
+                for(let wy = canvas.height - b.h + 10; wy &lt; canvas.height; wy += 20) {
+                    if(Math.random() &gt; 0.5) ctx.fillRect(b.x + 5, wy, b.w - 10, 5);
+                }
+                ctx.fillStyle = &#39;#0a0a15&#39;;
+            });
+        }
+
+        function drawGrid() {
+            for(let y=0; y&lt;GRID_H; y++) {
+                for(let x=0; x&lt;GRID_W; x++) {
+                    const t = grid[y*GRID_W+x];
+                    if (t !== TILE.AIR) {
+                        ctx.fillStyle = PALETTE[t] || &#39;#fff&#39;;
+                        
+                        // Door Glow
+                        if (t === TILE.DOOR_NEXT || t === TILE.DOOR_PREV) {
+                            ctx.shadowBlur = 10;
+                            ctx.shadowColor = ctx.fillStyle;
+                        } else if (t === TILE.NEON_TRIM) {
+                            ctx.shadowBlur = 5;
+                            ctx.shadowColor = &#39;#00ffff&#39;;
+                        }
+
+                        ctx.fillRect(x*CELL_SIZE, y*CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            }
+        }
+
+        function drawPlayer() {
+            const x = Math.floor(player.x);
+            const y = Math.floor(player.y);
+            
+            // Scarf Trail
+            ctx.fillStyle = &#39;#5500aa&#39;;
+            if(Math.abs(player.vx) &gt; 1) {
+                ctx.fillRect(player.facingRight ? x - 10 : x + player.w + 5, y + 5, 10, 5);
+            }
+
+            // Body
+            ctx.fillStyle = &#39;#00ffff&#39;;
+            ctx.fillRect(x, y, player.w, player.h);
+            
+            // Visor
+            ctx.fillStyle = &#39;#000&#39;;
+            if(player.facingRight) ctx.fillRect(x+8, y+4, 6, 4);
+            else ctx.fillRect(x, y+4, 6, 4);
+        }
+
+        function drawEntities() {
+            enemies.forEach(e =&gt; e.draw(ctx));
+
+            projectiles.forEach(p =&gt; {
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 5;
+                ctx.shadowColor = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+                ctx.shadowBlur = 0;
+            });
+
+            particles.forEach(p =&gt; {
+                ctx.fillStyle = p.c;
+                ctx.globalAlpha = p.life / 20;
+                ctx.fillRect(p.x, p.y, 4, 4);
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        function createParticles(x, y, c, n=5) {
+            for(let i=0; i&lt;n; i++) {
+                particles.push({
+                    x: x, y: y, 
+                    vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10,
+                    life: 20, c: c
+                });
+            }
+        }
+
+        function loop() {
+            updatePhysics();
+            
+            // HUD
+            document.getElementById(&#39;health-disp&#39;).innerText = `HP: ${Math.ceil(player.hp)}%`;
+            document.getElementById(&#39;ammo-disp&#39;).innerText = `ENERGY: ${Math.ceil(player.energy)}%`;
+
+            // Render
+            ctx.fillStyle = &#39;#020205&#39;;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawStars();
+            drawSkyline();
+            drawGrid();
+            drawPlayer();
+            
+            // Logic
+            projectiles.forEach((p, i) =&gt; {
+                p.x += p.vx; p.y += p.vy; p.life--;
+                
+                // Wall hit
+                if(isSolid(getTileAtPx(p.x, p.y))) {
+                    p.life = 0;
+                    createParticles(p.x, p.y, p.color);
+                }
+
+                if(p.friendly) {
+                    enemies.forEach((e, ei) =&gt; {
+                        if(p.x &gt; e.x &amp;&amp; p.x &lt; e.x+e.w &amp;&amp; p.y &gt; e.y &amp;&amp; p.y &lt; e.y+e.h) {
+                            e.hp -= 10; p.life = 0;
+                            createParticles(p.x, p.y, &#39;#ff0000&#39;);
+                            if(e.hp &lt;= 0) {
+                                enemies.splice(ei, 1);
+                                for(let k=0; k&lt;20; k++) createParticles(e.x+15, e.y+10, &#39;#fff&#39;);
+                            }
+                        }
+                    });
+                } else {
+                    if(Math.abs(p.x - player.x) &lt; 20 &amp;&amp; Math.abs(p.y - player.y) &lt; 20) {
+                        player.hp -= 10; p.life = 0;
+                        createParticles(p.x, p.y, &#39;#ff0055&#39;);
+                    }
+                }
+                if(p.life &lt;= 0) projectiles.splice(i, 1);
+            });
+
+            enemies.forEach(e =&gt; e.update());
+            particles.forEach((p, i) =&gt; {
+                p.x += p.vx; p.y += p.vy; p.life--;
+                if(p.life &lt;= 0) particles.splice(i, 1);
+            });
+
+            drawEntities();
+
+            if(player.hp &lt;= 0) {
+                player.hp = 100;
+                loadLevel(currentSector, &#39;left&#39;);
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        // Init
+        for(let i=0; i&lt;100; i++) stars.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, size: Math.random()*2});
+        
+        loadLevel(1, &#39;left&#39;);
+        loop();
+
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" allow="fullscreen; pointer-lock; gamepad; autoplay" allowfullscreen title="Neon Runner"></iframe>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="notes-col">
+                
+                
+            <section class="panel-box notes-box">
+                <h2>:: HOW TO PLAY &amp; NOTES</h2>
+                <div class="rich-text">
+                <p>Shoot Drones and travel through the endless sectors of this neon city made by Gemini</p>
+                <h3>:: NOTES</h3><ul><li>Click inside the stage once to capture keyboard input and audio.</li><li>Use the <strong>Reload</strong> button above the stage anytime for a clean restart.</li></ul>
+                </div>
+            </section>
+            </div>
+            <aside class="meta-col">
+                
+            <section class="panel-box">
+                <h2>:: CONTROLS</h2>
+                <div class="ctrl-list">
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">A D / ARROWS</kbd>
+                        <span class="ctrl-act">Move character</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">SPACE</kbd>
+                        <span class="ctrl-act">Jump</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">Mouse</kbd>
+                        <span class="ctrl-act">Shoot</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">Shift</kbd>
+                        <span class="ctrl-act">Sprint</span>
+                    </div>
+                </div>
+            </section>
+                
+            <section class="panel-box">
+                <h2>:: SYSTEM INFO</h2>
+                <div class="info-row"><span class="info-l">TITLE</span><span class="info-v">Neon Runner</span></div>
+                <div class="info-row"><span class="info-l">AUTHOR</span><span class="info-v">MiskOmega</span></div>
+                <div class="info-row"><span class="info-l">BUILD</span><span class="info-v">v0.1 // PLAYABLE</span></div>
+                <div class="info-row"><span class="info-l">ENGINE MODE</span><span class="info-v">SINGLE-FILE HTML5</span></div>
+                <div class="info-row"><span class="info-l">STAGE</span><span class="info-v">16:9</span></div>
+            </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <a href="https://www.miskomega.com" target="_blank" rel="noopener noreferrer">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
+        <div class="foot-sub">EST. 2026 - MiskOmega</div>
+    </footer>
+
+    <script>
+        (function() {
+            const shell = document.getElementById('stage-shell');
+            const frame = document.getElementById('game-frame');
+            const btnFs = document.getElementById('btn-fs');
+            const btnReload = document.getElementById('btn-reload');
+            const LOCK_SCROLL = true;
+            const IS_EMBED = true;
+            const SCROLL_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', ' ']);
+
+            function focusGame() {
+                shell.classList.add('focused');
+                try { frame.focus(); if (frame.contentWindow) frame.contentWindow.focus(); } catch (e) {}
+            }
+
+            shell.addEventListener('pointerdown', focusGame);
+            window.addEventListener('blur', function() {
+                if (document.activeElement === frame) shell.classList.add('focused');
+            });
+            window.addEventListener('pointerdown', function(e) {
+                if (!shell.contains(e.target)) shell.classList.remove('focused');
+            });
+
+            if (LOCK_SCROLL) {
+                window.addEventListener('keydown', function(e) {
+                    const tag = (document.activeElement && document.activeElement.tagName) || '';
+                    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+                    if (SCROLL_KEYS.has(e.code) || SCROLL_KEYS.has(e.key)) {
+                        e.preventDefault();
+                        focusGame();
+                    }
+                }, { passive: false });
+            }
+
+            if (btnReload) {
+                btnReload.addEventListener('click', function() {
+                    if (IS_EMBED) {
+                        const code = frame.getAttribute('srcdoc') || frame.getAttribute('data-srcdoc') || '';
+                        frame.removeAttribute('srcdoc');
+                        setTimeout(function() { frame.setAttribute('srcdoc', code); focusGame(); }, 20);
+                    } else {
+                        const u = frame.getAttribute('src') || frame.getAttribute('data-src') || '';
+                        try { frame.contentWindow.location.reload(); }
+                        catch (e) { frame.setAttribute('src', u); }
+                        focusGame();
+                    }
+                });
+            }
+
+            function updateFsBtn() {
+                if (!btnFs) return;
+                const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                btnFs.innerHTML = active ? '&#10005; EXIT FULLSCREEN' : '&#9974; FULLSCREEN';
+            }
+
+            if (btnFs) {
+                btnFs.addEventListener('click', function() {
+                    const active = document.fullscreenElement || document.webkitFullscreenElement;
+                    if (active) {
+                        (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+                    } else {
+                        const req = shell.requestFullscreen || shell.webkitRequestFullscreen || frame.requestFullscreen;
+                        if (req) req.call(shell);
+                    }
+                    focusGame();
+                });
+                document.addEventListener('fullscreenchange', updateFsBtn);
+                document.addEventListener('webkitfullscreenchange', updateFsBtn);
+            }
+
+            const nsfwModal = document.getElementById('nsfw-modal');
+            function closeNsfwModal() {
+                if (!nsfwModal) return;
+                nsfwModal.style.display = 'none';
+                nsfwModal.setAttribute('aria-hidden', 'true');
+            }
+            window.confirmNSFW = function() {
+                closeNsfwModal();
+                if (IS_EMBED && frame.hasAttribute('data-srcdoc')) {
+                    frame.setAttribute('srcdoc', frame.getAttribute('data-srcdoc'));
+                } else if (!IS_EMBED && frame.hasAttribute('data-src')) {
+                    frame.setAttribute('src', frame.getAttribute('data-src'));
+                }
+                focusGame();
+            };
+            if (nsfwModal) {
+                nsfwModal.addEventListener('click', function(e) { if (e.target === nsfwModal) closeNsfwModal(); });
+                document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && nsfwModal.style.display === 'flex') closeNsfwModal(); });
+            }
+        })();
+    </script>
+    
+    <script type="application/json" id="misk-editor-state">{"editorType":"game","sourceMode":"embed","gameUrl":"./game/index.html","embedHtml":"__FROM_SRCDOC__","aspectPreset":"16:9","customW":1280,"customH":720,"showFullscreen":true,"showReload":true,"showHint":true,"hintText":"CLICK GAME STAGE TO FOCUS CONTROLS & ENABLE AUDIO","lockScrollKeys":true,"docTitle":"Play NEON RUNNER","title":"Neon Runner","subtitle":"Arcade / Shooter / Side Scroller / Endless","seoDesc":"","seoUrl":"","seoImg":"","twitterCard":"summary_large_image","badge":"v0.1 // PLAYABLE","author":"MiskOmega","retLabel":"[RETURN TO GAMES]","retUrl":"https://www.miskomega.com/games","embedSafe":true,"showStatus":false,"statusText":"Live on Kick","statusUrl":"https://kick.com/dvaboi","controls":[{"key":"A D / ARROWS","action":"Move character"},{"key":"SPACE","action":"Jump"},{"key":"Mouse","action":"Shoot"},{"key":"Shift","action":"Sprint"}],"notesTitle":"HOW TO PLAY & NOTES","notes":"Shoot Drones and travel through the endless sectors of this neon city made by Gemini\n\n## NOTES\n- Click inside the stage once to capture keyboard input and audio.\n- Use the **Reload** button above the stage anytime for a clean restart.","bannerUrl":"","bannerCap":"FIG_01 // GAMEPLAY PREVIEW","tint":false,"nsfw":false,"nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"This interactive game contains NSFW content. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"https://www.miskomega.com","footSub":"EST. 2026 - MiskOmega","favicon":"favicon.png","music":"","bgMode":"color","bgImg":"","bgDim":50,"bgPat":"hex","patOp":12,"patSyms":"","hexSize":52,"hexRot":0,"starRot":false,"patAnim":true,"font":"JetBrains Mono","scan":true,"bg":"#050505","surface":"#0f0f0f","border":"#1e1e1e","borderActive":"#404040","textMain":"#ffffff","textDim":"#808080","accent":"#ff007f","dvaPink":"#ff007a","patCol":"#00ff41","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"surface_m":"solid","surface_2":"#ffffff","surface_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"borderActive_m":"solid","borderActive_2":"#ffffff","borderActive_t":6,"textMain_m":"solid","textMain_2":"#ffffff","textMain_t":6,"textDim_m":"solid","textDim_2":"#ffffff","textDim_t":6,"accent_m":"solid","accent_2":"#ffffff","accent_t":6,"dvaPink_m":"solid","dvaPink_2":"#ffffff","dvaPink_t":6}</script>
+</body>
+</html>
