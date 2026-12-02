@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Hack The Wumpus</title>
+    <meta name="description" content="Hack The Wumpus — Minigame / Hacking">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Play Hack The Wumpus">
+    <meta property="og:description" content="Hack The Wumpus — Minigame / Hacking">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Play Hack The Wumpus">
+    <meta name="twitter:description" content="Hack The Wumpus — Minigame / Hacking">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <base target="_blank">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg:#050505;--surface:#0f0f0f;--border:#1e1e1e;--border-active:#404040;--text-main:#ffffff;--text-dim:#808080;--accent:#00ff00;--dva-pink:#ff007a;
+            --scanline-color: color-mix(in srgb, var(--accent) 4%, transparent);
+            
+        }
+        
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: " ";
+            position: fixed; inset: 0;
+            background: linear-gradient(var(--scanline-color) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            z-index: 100; pointer-events: none; opacity: 0.5;
+        }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        header {
+            padding: 60px 5vw 24px 5vw;
+            border-bottom: 1px solid var(--border);
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .nav-back {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 18px;
+            transition: 0.3s;
+        }
+        .nav-back:hover { text-shadow: 0 0 8px var(--accent); }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        h1 { font-size: 2rem; text-transform: uppercase; letter-spacing: -1px; }
+        .badge {
+            font-size: 0.65rem;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            padding: 3px 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        .sub {
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+        .status-link {
+            font-size: 0.7rem; color: var(--accent); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; transition: 0.3s;
+        }
+        .status-link:hover { color: #fff; text-shadow: 0 0 10px var(--accent); }
+
+        main.game-wrap {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 28px 5vw 50px 5vw;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        /* ARCADE STAGE */
+        .stage-shell {
+            position: relative;
+            z-index: 101;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+            transition: border-color 0.25s;
+        }
+        .stage-shell.focused, .stage-shell:hover {
+            border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+        }
+        .stage-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.45);
+        }
+        .stage-hint {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stage-hint .led {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--text-dim);
+            transition: background 0.25s, box-shadow 0.25s;
+        }
+        .stage-shell.focused .stage-hint { color: var(--text-main); }
+        .stage-shell.focused .stage-hint .led {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+        .stage-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+        .stage-btn {
+            background: var(--bg);
+            border: 1px solid var(--border-active);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.68rem;
+            padding: 6px 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .stage-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .stage-btn.main { border-color: var(--accent); color: var(--accent); }
+        .stage-btn.main:hover { background: var(--accent); color: #000; }
+
+        .stage-viewport {
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            width: 100%; aspect-ratio: 16 / 9;
+        }
+        .stage-viewport iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            background: #000;
+        }
+        .stage-shell:fullscreen, .stage-shell:-webkit-full-screen {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            border: 0;
+        }
+        .stage-shell:fullscreen .stage-viewport,
+        .stage-shell:-webkit-full-screen .stage-viewport {
+            width: 100% !important;
+            max-width: none !important;
+            height: auto !important;
+            aspect-ratio: auto !important;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* INFO GRID */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 28px;
+            align-items: start;
+        }
+        .notes-col, .meta-col { display: flex; flex-direction: column; gap: 24px; }
+        .panel-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 22px;
+        }
+        .panel-box h2 {
+            font-size: 0.9rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .rich-text h3 {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin: 18px 0 8px;
+        }
+        .rich-text p {
+            font-size: 0.82rem;
+            line-height: 1.75;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+        .rich-text p:last-child, .rich-text ul:last-child { margin-bottom: 0; }
+        .rich-text ul {
+            margin: 0 0 14px 18px;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            color: var(--text-main);
+        }
+        .rich-text li { margin-bottom: 5px; }
+        .rich-text code {
+            background: var(--bg);
+            border: 1px solid var(--border-active);
+            color: var(--accent);
+            padding: 1px 6px;
+            font-size: 0.75rem;
+        }
+
+        .ctrl-list { display: flex; flex-direction: column; gap: 8px; }
+        .ctrl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.76rem;
+        }
+        .ctrl-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        kbd.ctrl-key {
+            background: var(--bg);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 3px 8px;
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .ctrl-act { color: var(--text-main); text-align: right; }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.76rem;
+        }
+        .info-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        .info-l { color: var(--text-dim); font-weight: 700; text-transform: uppercase; }
+        .info-v { color: var(--text-main); text-align: right; text-transform: uppercase; }
+
+        .banner-fig {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .banner-fig img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 21 / 9;
+            object-fit: cover;
+            
+            transition: 0.4s;
+        }
+        .banner-fig:hover img { filter: none; }
+        .banner-fig figcaption {
+            padding: 8px 12px;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            border-top: 1px solid var(--border);
+        }
+
+        a:focus-visible, button:focus-visible, .stage-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        #nsfw-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.95); z-index: 2000;
+            justify-content: center; align-items: center; backdrop-filter: blur(8px);
+            padding: 20px;
+        }
+        .modal-box {
+            background: var(--surface); border: 1px solid var(--dva-pink);
+            padding: 40px; max-width: 420px; width: 100%; text-align: center;
+            box-shadow: 0 0 24px color-mix(in srgb, var(--dva-pink) 25%, transparent);
+        }
+        .modal-title { color: var(--dva-pink); font-weight: 700; margin-bottom: 10px; text-transform: uppercase; }
+        .modal-btns { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            background: none; border: 1px solid var(--border-active);
+            color: var(--text-main); padding: 12px 24px; min-height: 44px;
+            font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .btn-yes:hover, .btn-yes:focus-visible { background: var(--dva-pink); border-color: var(--dva-pink); color: #fff; }
+        .btn-no:hover, .btn-no:focus-visible { background: var(--border-active); color: #fff; }
+
+        footer {
+            margin-top: auto; padding: 70px 5vw; border-top: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; gap: 16px;
+        }
+        footer a { color: #b3b3b3; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.25s; }
+        footer a:hover { color: #ffffff; }
+        footer .foot-sub { font-size: 11px; color: #8f8f8f; letter-spacing: 1px; }
+
+        @media (hover: none) {
+            .banner-fig img { filter: none; }
+        }
+        @media (max-width: 900px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .stage-viewport { width: 100% !important; }
+            .stage-btn { min-height: 40px; padding: 8px 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <a href="https://www.miskomega.com/games" target="_blank" rel="noopener noreferrer" class="nav-back">&lt; [RETURN TO GAMES]</a>
+        <div class="title-row">
+            <h1>Hack The Wumpus</h1>
+            <span class="badge">v1.0 // PLAYABLE</span>
+        </div>
+        <div class="sub">// Minigame / Hacking // BY MiskOmega</div>
+    </header>
+
+    <main class="game-wrap">
+        <div class="stage-shell" id="stage-shell">
+            <div class="stage-bar">
+                <div class="stage-hint" id="stage-hint"><span class="led"></span><span>CLICK GAME STAGE TO FOCUS CONTROLS &amp; ENABLE AUDIO</span></div>
+                <div class="stage-actions">
+                <button type="button" class="stage-btn" id="btn-reload" title="Restart game">&#8635; RELOAD</button>
+                <button type="button" class="stage-btn main" id="btn-fs" title="Toggle fullscreen">&#9974; FULLSCREEN</button>
+                </div>
+            </div>
+            <div class="stage-viewport" id="stage-viewport">
+                <iframe id="game-frame" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;MiskOmega | SYSTEM_ACCESS&lt;/title&gt;
+    &lt;link href=&quot;https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+    &lt;style&gt;
+        :root {
+            /* --- THEME PALETTE --- */
+            --bg: #050505;
+            
+            --terminal-green: #00ff41;
+            --misk-blue: #3b82f6;
+            --dva-pink: #ff007a;
+            --text-main: #ffffff;
+            --text-dim: #808080;
+            
+            --scanline-color: rgba(0, 255, 65, 0.03);
+            
+            /* Game Specific Mappings */
+            --primary: var(--terminal-green);
+            --danger: var(--dva-pink);
+            --special: var(--misk-blue);
+        }
+
+        /* --- LAYOUT &amp; RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--primary);
+            font-family: &#39;JetBrains Mono&#39;, monospace;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- VISUAL FX --- */
+        body::before { /* CRT Scanline */
+            content: &quot; &quot;;
+            position: fixed; inset: 0;
+            background: linear-gradient(var(--scanline-color) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            z-index: 100; pointer-events: none; opacity: 0.5;
+        }
+
+        /* --- MAIN CANVAS --- */
+        canvas {
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- UI OVERLAY (Floating HUD) --- */
+        .ui-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            padding: 40px;
+        }
+
+        /* Top Bar - Minimal */
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .stat-group {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-value {
+            color: var(--text-main);
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        /* Bottom Controls Hint */
+        .hud-bottom-right {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            text-align: right;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            opacity: 0.6;
+        }
+
+        /* Log - Floating, Transparent */
+        .log-display {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            width: 300px;
+            height: 150px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            font-size: 0.75rem;
+            mask-image: linear-gradient(to top, black 80%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to top, black 80%, transparent 100%);
+        }
+
+        .log-entry { margin-top: 4px; opacity: 0.5; color: var(--text-dim); transition: opacity 0.5s; }
+        .log-entry.new { opacity: 1; color: var(--text-main); }
+        .log-danger { color: var(--danger); opacity: 1; }
+        .log-warn { color: #facc15; opacity: 1; }
+        .log-special { color: var(--special); opacity: 1; }
+
+        /* --- MODAL --- */
+        .modal {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 5, 5, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            backdrop-filter: blur(5px);
+        }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        
+        .modal h1 { 
+            font-size: 3rem; 
+            margin-bottom: 10px;
+            color: var(--text-main);
+            letter-spacing: -2px;
+            font-weight: 300;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--text-dim);
+            padding: 15px 40px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
+        }
+
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;canvas id=&quot;gameCanvas&quot;&gt;&lt;/canvas&gt;
+
+    &lt;div class=&quot;ui-layer&quot;&gt;
+        &lt;div class=&quot;hud-top&quot;&gt;
+            &lt;div class=&quot;brand&quot;&gt;MISKOMEGA // PROTOCOL_V.9&lt;/div&gt;
+            &lt;div class=&quot;stat-group&quot;&gt;
+                &lt;div&gt;NODE &lt;span id=&quot;roomVal&quot; class=&quot;stat-value&quot;&gt;0x00&lt;/span&gt;&lt;/div&gt;
+                &lt;div&gt;EXPLOITS &lt;span id=&quot;arrowsVal&quot; class=&quot;stat-value&quot; style=&quot;color:var(--danger)&quot;&gt;5&lt;/span&gt;&lt;/div&gt;
+                &lt;div&gt;TARGET &lt;span class=&quot;stat-value&quot; style=&quot;color:var(--danger)&quot;&gt;SYSADMIN&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;log-display&quot; id=&quot;gameLog&quot;&gt;
+            &lt;!-- Dynamic Logs --&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;hud-bottom-right&quot;&gt;
+            L-CLICK [TUNNEL] &lt;br&gt; R-CLICK [INJECT]
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;modal&quot; id=&quot;gameOverModal&quot;&gt;
+        &lt;h1 id=&quot;modalTitle&quot;&gt;ACCESS GRANTED&lt;/h1&gt;
+        &lt;p id=&quot;modalDesc&quot; style=&quot;color: var(--text-dim); font-size: 0.9rem;&quot;&gt;ROOT PRIVILEGES OBTAINED.&lt;/p&gt;
+        &lt;button class=&quot;btn&quot; onclick=&quot;initGame()&quot;&gt;REBOOT_SYSTEM&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;script&gt;
+        /** * MISKOMEGA INTRUSION TOOL
+         * Style: Minimalist / Floating HUD / Seamless
+         */
+
+        const PALETTE = {
+            bg: &#39;#050505&#39;,
+            green: &#39;#00ff41&#39;,
+            pink: &#39;#ff007a&#39;,
+            blue: &#39;#3b82f6&#39;,
+            dim: &#39;#2a2a2a&#39;,
+            textDim: &#39;#808080&#39;,
+            white: &#39;#ffffff&#39;,
+            red: &#39;#ef4444&#39;
+        };
+
+        const NODES_COUNT = 20;
+        // Classic Dodecahedron Adjacency
+        const LINKS = [
+            [1, 4, 7], [0, 2, 9], [1, 3, 11], [2, 4, 13], [0, 3, 5],
+            [4, 6, 14], [5, 7, 16], [0, 6, 8], [7, 9, 17], [1, 8, 10],
+            [9, 11, 18], [2, 10, 12], [11, 13, 19], [3, 12, 14], [5, 13, 15],
+            [14, 16, 19], [6, 15, 17], [8, 16, 18], [10, 17, 19], [12, 15, 18]
+        ];
+
+        let LAYOUT_NODES = [];
+        
+        // Game State
+        let playerNode = 0;
+        let adminNode = 0;
+        let honeypots = [];
+        let proxies = [];
+        let exploits = 5;
+        let scanned = new Set();
+        let isGameOver = false;
+        let hoverNode = -1;
+
+        // Elements
+        const canvas = document.getElementById(&#39;gameCanvas&#39;);
+        const ctx = canvas.getContext(&#39;2d&#39;);
+        const logEl = document.getElementById(&#39;gameLog&#39;);
+        const arrowsEl = document.getElementById(&#39;arrowsVal&#39;);
+        const roomEl = document.getElementById(&#39;roomVal&#39;);
+        const modal = document.getElementById(&#39;gameOverModal&#39;);
+        const modalTitle = document.getElementById(&#39;modalTitle&#39;);
+        const modalDesc = document.getElementById(&#39;modalDesc&#39;);
+
+        // --- RESIZE HANDLER ---
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            calculateLayout();
+            draw();
+        }
+        window.addEventListener(&#39;resize&#39;, resizeCanvas);
+
+        function calculateLayout() {
+            LAYOUT_NODES = [];
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            
+            // Dynamic scale based on screen size
+            const minDim = Math.min(canvas.width, canvas.height);
+            const R1 = minDim * 0.15;
+            const R2 = minDim * 0.28;
+            const R3 = minDim * 0.40;
+
+            // Ring 1 (Inner) - Index 0-4
+            // Node 0 is at -90deg (Top Center)
+            for(let i=0; i&lt;5; i++) {
+                const a = (i * 72 - 90) * Math.PI/180;
+                LAYOUT_NODES.push({ x: cx + R1*Math.cos(a), y: cy + R1*Math.sin(a) });
+            }
+            // Ring 2 (Middle) - Index 5-14
+            for(let i=0; i&lt;10; i++) {
+                const a = (i * 36 - 90) * Math.PI/180;
+                LAYOUT_NODES.push({ x: cx + R2*Math.cos(a), y: cy + R2*Math.sin(a) });
+            }
+            // Ring 3 (Outer) - Index 15-19
+            for(let i=0; i&lt;5; i++) {
+                const a = (i * 72 - 54) * Math.PI/180;
+                LAYOUT_NODES.push({ x: cx + R3*Math.cos(a), y: cy + R3*Math.sin(a) });
+            }
+        }
+
+        // --- INIT ---
+        function initGame() {
+            // ALWAYS START AT NODE 0 (Top Center of Inner Ring)
+            playerNode = 0;
+            scanned.clear();
+            scanned.add(playerNode);
+            exploits = 5;
+            isGameOver = false;
+            
+            logEl.innerHTML = &#39;&#39;;
+            modal.classList.remove(&#39;active&#39;);
+            
+            // Randomize Hazards (excluding player node 0)
+            let safeNodes = Array.from({length: NODES_COUNT}, (_, i) =&gt; i).filter(n =&gt; n !== playerNode);
+            shuffle(safeNodes);
+            
+            adminNode = safeNodes.pop();
+            honeypots = [safeNodes.pop(), safeNodes.pop()];
+            proxies = [safeNodes.pop(), safeNodes.pop()];
+
+            log(&quot;CONNECTED.&quot;, &quot;new&quot;);
+            updateUI();
+            checkNetwork();
+            draw();
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i &gt; 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        // --- GAMEPLAY LOGIC ---
+
+        function checkNetwork() {
+            let logs = [];
+
+            // 1. Check Current
+            if (playerNode === adminNode) {
+                gameOver(false, &quot;TRACED BY SYSADMIN.&quot;);
+                return;
+            }
+            if (honeypots.includes(playerNode)) {
+                gameOver(false, &quot;HONEYPOT TRIGGERED.&quot;);
+                return;
+            }
+            if (proxies.includes(playerNode)) {
+                log(&quot;PROXY DETECTED. REROUTING...&quot;, &quot;log-special&quot;);
+                
+                let oldIdx = proxies.indexOf(playerNode);
+                let avail = Array.from({length: NODES_COUNT}, (_, i) =&gt; i).filter(n =&gt; n !== playerNode);
+                proxies[oldIdx] = avail[Math.floor(Math.random() * avail.length)];
+
+                playerNode = Math.floor(Math.random() * NODES_COUNT);
+                scanned.add(playerNode);
+                
+                setTimeout(() =&gt; { checkNetwork(); }, 400);
+                return;
+            }
+
+            // 2. Scan Neighbors
+            const neighbors = LINKS[playerNode];
+            for (let n of neighbors) {
+                if (n === adminNode) logs.push({msg: &quot;SIGNATURE: ADMIN&quot;, type: &quot;log-danger&quot;});
+                if (honeypots.includes(n)) logs.push({msg: &quot;SIGNATURE: ENCRYPTED&quot;, type: &quot;log-warn&quot;});
+                if (proxies.includes(n)) logs.push({msg: &quot;SIGNATURE: LATENCY&quot;, type: &quot;log-special&quot;});
+            }
+
+            const uniqueMsg = [...new Set(logs.map(l =&gt; l.msg))];
+            if (uniqueMsg.length === 0) {
+                log(&quot;LOCAL NODE SECURE.&quot;);
+            } else {
+                logs.forEach(l =&gt; {
+                    if (uniqueMsg.includes(l.msg)) {
+                        log(`${l.msg}`, l.type);
+                        uniqueMsg.splice(uniqueMsg.indexOf(l.msg), 1);
+                    }
+                });
+            }
+            draw();
+        }
+
+        function tunnel(target) {
+            if (isGameOver) return;
+            if (!LINKS[playerNode].includes(target)) return;
+
+            playerNode = target;
+            scanned.add(playerNode);
+            checkNetwork();
+            updateUI();
+        }
+
+        function injectExploit(target) {
+            if (isGameOver) return;
+            if (!LINKS[playerNode].includes(target)) return;
+
+            exploits--;
+            updateUI();
+            log(`INJECTING NODE 0x${target.toString(16).toUpperCase()}...`, &quot;log-warn&quot;);
+
+            if (target === adminNode) {
+                gameOver(true, &quot;ADMIN NEUTRALIZED.&quot;);
+            } else {
+                if (exploits &lt;= 0) {
+                    gameOver(false, &quot;EXPLOITS DEPLETED.&quot;);
+                } else {
+                    log(&quot;INJECTION FAILED.&quot;, &quot;log-warn&quot;);
+                    
+                    if (Math.random() &lt; 0.75) {
+                        log(&quot;ALERT: ADMIN MIGRATION&quot;, &quot;log-danger&quot;);
+                        const adj = LINKS[adminNode];
+                        adminNode = adj[Math.floor(Math.random() * adj.length)];
+                        
+                        if (adminNode === playerNode) {
+                            gameOver(false, &quot;ADMIN CAUGHT YOU.&quot;);
+                        } else {
+                            checkNetwork();
+                        }
+                    }
+                }
+            }
+            draw();
+        }
+
+        function gameOver(win, msg) {
+            isGameOver = true;
+            modal.classList.add(&#39;active&#39;);
+            modalTitle.innerText = win ? &quot;ACCESS GRANTED&quot; : &quot;ACCESS DENIED&quot;;
+            modalTitle.style.color = win ? PALETTE.green : PALETTE.pink;
+            modalDesc.innerText = msg;
+            draw();
+        }
+
+        function updateUI() {
+            arrowsEl.innerText = exploits;
+            roomEl.innerText = &quot;0x&quot; + playerNode.toString(16).padStart(2, &#39;0&#39;).toUpperCase();
+        }
+
+        function log(text, type=&quot;&quot;) {
+            const div = document.createElement(&#39;div&#39;);
+            div.className = `log-entry ${type}`;
+            div.innerText = `&gt; ${text}`;
+            logEl.appendChild(div);
+            // Auto scroll
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        // --- RENDER ---
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (LAYOUT_NODES.length === 0) return;
+
+            // 1. Links
+            for(let i=0; i&lt;NODES_COUNT; i++) {
+                const start = LAYOUT_NODES[i];
+                LINKS[i].forEach(n =&gt; {
+                    if (n &gt; i) {
+                        const end = LAYOUT_NODES[n];
+                        let visible = isGameOver || scanned.has(i) || scanned.has(n);
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(start.x, start.y);
+                        ctx.lineTo(end.x, end.y);
+                        
+                        if (visible) {
+                            if (i === playerNode || n === playerNode) {
+                                ctx.lineWidth = 2;
+                                ctx.strokeStyle = PALETTE.green;
+                                ctx.globalAlpha = 0.6;
+                            } else {
+                                ctx.lineWidth = 1;
+                                ctx.strokeStyle = PALETTE.dim;
+                                ctx.globalAlpha = 0.4;
+                            }
+                            ctx.stroke();
+                        } else {
+                            // Faint trace of structure
+                            ctx.strokeStyle = PALETTE.dim;
+                            ctx.globalAlpha = 0.1;
+                            ctx.stroke();
+                        }
+                    }
+                });
+            }
+            ctx.globalAlpha = 1;
+
+            // 2. Nodes
+            for(let i=0; i&lt;NODES_COUNT; i++) {
+                const p = LAYOUT_NODES[i];
+                const isPlayer = (i === playerNode);
+                const isConnected = LINKS[playerNode].includes(i);
+                const isHover = (i === hoverNode);
+                const hasScanned = scanned.has(i);
+
+                let color = &#39;#111&#39;;
+                let borderColor = PALETTE.dim;
+                let radius = 6;
+
+                if (isGameOver) {
+                    if (i === adminNode) { borderColor = PALETTE.pink; radius = 10; }
+                    else if (honeypots.includes(i)) { borderColor = PALETTE.red; radius = 8; }
+                    else if (proxies.includes(i)) { borderColor = PALETTE.blue; radius = 8; }
+                } else {
+                    if (isPlayer) {
+                        borderColor = PALETTE.green;
+                        radius = 8;
+                    } else if (isConnected) {
+                        borderColor = isHover ? PALETTE.white : PALETTE.green;
+                        radius = isHover ? 8 : 6;
+                        color = isHover ? &#39;#222&#39; : &#39;#051105&#39;;
+                    } else if (hasScanned) {
+                        borderColor = &#39;#444&#39;;
+                    }
+                }
+
+                // Draw Node Circle
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, radius, 0, Math.PI*2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = borderColor;
+                
+                // Add glow if active
+                if (isPlayer || (isGameOver &amp;&amp; i===adminNode)) {
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = borderColor;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0; // Reset
+
+                // Player Pulse Ring
+                if (isPlayer &amp;&amp; !isGameOver) {
+                    const pulse = (Date.now() % 1000) / 1000;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, radius + 5 + (pulse * 5), 0, Math.PI*2);
+                    ctx.strokeStyle = PALETTE.green;
+                    ctx.globalAlpha = 1 - pulse;
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+
+                // Text
+                if (hasScanned || isConnected) {
+                    ctx.fillStyle = isConnected ? PALETTE.white : PALETTE.textDim;
+                    ctx.font = &quot;10px JetBrains Mono&quot;;
+                    ctx.textAlign = &quot;center&quot;;
+                    ctx.textBaseline = &quot;middle&quot;;
+                    ctx.fillText(i.toString(16).toUpperCase(), p.x, p.y + radius + 15);
+                }
+            }
+            
+            if(!isGameOver) requestAnimationFrame(draw);
+        }
+
+        // --- INPUT ---
+        function getNodeAt(x, y) {
+            for(let i=0; i&lt;NODES_COUNT; i++) {
+                const n = LAYOUT_NODES[i];
+                const dx = x - n.x;
+                const dy = y - n.y;
+                if (dx*dx + dy*dy &lt; 20*20) return i;
+            }
+            return -1;
+        }
+
+        canvas.addEventListener(&#39;mousemove&#39;, e =&gt; {
+            if (isGameOver) return;
+            const idx = getNodeAt(e.clientX, e.clientY);
+            
+            if (idx !== -1 &amp;&amp; LINKS[playerNode].includes(idx)) {
+                hoverNode = idx;
+                canvas.style.cursor = &#39;pointer&#39;;
+            } else {
+                hoverNode = -1;
+                canvas.style.cursor = &#39;default&#39;;
+            }
+        });
+
+        canvas.addEventListener(&#39;mousedown&#39;, e =&gt; {
+            if (isGameOver) return;
+            const idx = getNodeAt(e.clientX, e.clientY);
+            
+            if (idx !== -1 &amp;&amp; LINKS[playerNode].includes(idx)) {
+                if (e.button === 2 || e.shiftKey) { 
+                    injectExploit(idx);
+                } else if (e.button === 0) { 
+                    tunnel(idx);
+                }
+            }
+        });
+
+        canvas.addEventListener(&#39;contextmenu&#39;, e =&gt; e.preventDefault());
+
+        // Start
+        resizeCanvas();
+        initGame();
+
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" allow="fullscreen; pointer-lock; gamepad; autoplay" allowfullscreen title="Hack The Wumpus"></iframe>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="notes-col">
+                
+                
+            <section class="panel-box notes-box">
+                <h2>:: NOTES</h2>
+                <div class="rich-text">
+                <p>Hack The Wumpus Misk OS is a Hacking Minigame I made for GTA Roleplay with the help of Gemini</p>
+                <ul><li>Click inside the stage once to capture keyboard input and audio.</li><li>Use the <strong>Reload</strong> button above the stage anytime for a clean restart.</li></ul>
+                </div>
+            </section>
+            </div>
+            <aside class="meta-col">
+                
+            <section class="panel-box">
+                <h2>:: CONTROLS</h2>
+                <div class="ctrl-list">
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">Left Mouse</kbd>
+                        <span class="ctrl-act">Tunnel</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <kbd class="ctrl-key">Right Mouse</kbd>
+                        <span class="ctrl-act">Inject</span>
+                    </div>
+                </div>
+            </section>
+                
+            <section class="panel-box">
+                <h2>:: SYSTEM INFO</h2>
+                <div class="info-row"><span class="info-l">TITLE</span><span class="info-v">Hack The Wumpus</span></div>
+                <div class="info-row"><span class="info-l">AUTHOR</span><span class="info-v">MiskOmega</span></div>
+                <div class="info-row"><span class="info-l">BUILD</span><span class="info-v">v1.0 // PLAYABLE</span></div>
+                <div class="info-row"><span class="info-l">ENGINE MODE</span><span class="info-v">SINGLE-FILE HTML5</span></div>
+                <div class="info-row"><span class="info-l">STAGE</span><span class="info-v">16:9</span></div>
+            </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <a href="https://www.miskomega.com" target="_blank" rel="noopener noreferrer">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
+        <div class="foot-sub">EST. 2026 - MiskOmega</div>
+    </footer>
+
+    <script>
+        (function() {
+            const shell = document.getElementById('stage-shell');
+            const frame = document.getElementById('game-frame');
+            const btnFs = document.getElementById('btn-fs');
+            const btnReload = document.getElementById('btn-reload');
+            const LOCK_SCROLL = true;
+            const IS_EMBED = true;
+            const SCROLL_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', ' ']);
+
+            function focusGame() {
+                shell.classList.add('focused');
+                try { frame.focus(); if (frame.contentWindow) frame.contentWindow.focus(); } catch (e) {}
+            }
+
+            shell.addEventListener('pointerdown', focusGame);
+            window.addEventListener('blur', function() {
+                if (document.activeElement === frame) shell.classList.add('focused');
+            });
+            window.addEventListener('pointerdown', function(e) {
+                if (!shell.contains(e.target)) shell.classList.remove('focused');
+            });
+
+            if (LOCK_SCROLL) {
+                window.addEventListener('keydown', function(e) {
+                    const tag = (document.activeElement && document.activeElement.tagName) || '';
+                    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+                    if (SCROLL_KEYS.has(e.code) || SCROLL_KEYS.has(e.key)) {
+                        e.preventDefault();
+                        focusGame();
+                    }
+                }, { passive: false });
+            }
+
+            if (btnReload) {
+                btnReload.addEventListener('click', function() {
+                    if (IS_EMBED) {
+                        const code = frame.getAttribute('srcdoc') || frame.getAttribute('data-srcdoc') || '';
+                        frame.removeAttribute('srcdoc');
+                        setTimeout(function() { frame.setAttribute('srcdoc', code); focusGame(); }, 20);
+                    } else {
+                        const u = frame.getAttribute('src') || frame.getAttribute('data-src') || '';
+                        try { frame.contentWindow.location.reload(); }
+                        catch (e) { frame.setAttribute('src', u); }
+                        focusGame();
+                    }
+                });
+            }
+
+            function updateFsBtn() {
+                if (!btnFs) return;
+                const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                btnFs.innerHTML = active ? '&#10005; EXIT FULLSCREEN' : '&#9974; FULLSCREEN';
+            }
+
+            if (btnFs) {
+                btnFs.addEventListener('click', function() {
+                    const active = document.fullscreenElement || document.webkitFullscreenElement;
+                    if (active) {
+                        (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+                    } else {
+                        const req = shell.requestFullscreen || shell.webkitRequestFullscreen || frame.requestFullscreen;
+                        if (req) req.call(shell);
+                    }
+                    focusGame();
+                });
+                document.addEventListener('fullscreenchange', updateFsBtn);
+                document.addEventListener('webkitfullscreenchange', updateFsBtn);
+            }
+
+            const nsfwModal = document.getElementById('nsfw-modal');
+            function closeNsfwModal() {
+                if (!nsfwModal) return;
+                nsfwModal.style.display = 'none';
+                nsfwModal.setAttribute('aria-hidden', 'true');
+            }
+            window.confirmNSFW = function() {
+                closeNsfwModal();
+                if (IS_EMBED && frame.hasAttribute('data-srcdoc')) {
+                    frame.setAttribute('srcdoc', frame.getAttribute('data-srcdoc'));
+                } else if (!IS_EMBED && frame.hasAttribute('data-src')) {
+                    frame.setAttribute('src', frame.getAttribute('data-src'));
+                }
+                focusGame();
+            };
+            if (nsfwModal) {
+                nsfwModal.addEventListener('click', function(e) { if (e.target === nsfwModal) closeNsfwModal(); });
+                document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && nsfwModal.style.display === 'flex') closeNsfwModal(); });
+            }
+        })();
+    </script>
+    
+    <script type="application/json" id="misk-editor-state">{"editorType":"game","sourceMode":"embed","gameUrl":"./game/index.html","embedHtml":"__FROM_SRCDOC__","aspectPreset":"16:9","customW":1280,"customH":720,"showFullscreen":true,"showReload":true,"showHint":true,"hintText":"CLICK GAME STAGE TO FOCUS CONTROLS & ENABLE AUDIO","lockScrollKeys":true,"docTitle":"Play Hack The Wumpus","title":"Hack The Wumpus","subtitle":"Minigame / Hacking","seoDesc":"","seoUrl":"","seoImg":"","twitterCard":"summary_large_image","badge":"v1.0 // PLAYABLE","author":"MiskOmega","retLabel":"[RETURN TO GAMES]","retUrl":"https://www.miskomega.com/games","embedSafe":true,"showStatus":false,"statusText":"Live on Kick","statusUrl":"https://kick.com/dvaboi","controls":[{"key":"Left Mouse","action":"Tunnel"},{"key":"Right Mouse","action":"Inject"}],"notesTitle":"NOTES","notes":"Hack The Wumpus Misk OS is a Hacking Minigame I made for GTA Roleplay with the help of Gemini\n\n- Click inside the stage once to capture keyboard input and audio.\n- Use the **Reload** button above the stage anytime for a clean restart.","bannerUrl":"","bannerCap":"FIG_01 // GAMEPLAY PREVIEW","tint":false,"nsfw":false,"nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"This interactive game contains NSFW content. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"https://www.miskomega.com","footSub":"EST. 2026 - MiskOmega","favicon":"favicon.png","music":"","bgMode":"color","bgImg":"","bgDim":50,"bgPat":"hex","patOp":12,"patSyms":"","hexSize":52,"hexRot":0,"starRot":false,"patAnim":true,"font":"JetBrains Mono","scan":true,"bg":"#050505","surface":"#0f0f0f","border":"#1e1e1e","borderActive":"#404040","textMain":"#ffffff","textDim":"#808080","accent":"#00ff00","dvaPink":"#ff007a","patCol":"#00ff41","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"surface_m":"solid","surface_2":"#ffffff","surface_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"borderActive_m":"solid","borderActive_2":"#ffffff","borderActive_t":6,"textMain_m":"solid","textMain_2":"#ffffff","textMain_t":6,"textDim_m":"solid","textDim_2":"#ffffff","textDim_t":6,"accent_m":"solid","accent_2":"#ffffff","accent_t":6,"dvaPink_m":"solid","dvaPink_2":"#ffffff","dvaPink_t":6}</script>
+</body>
+</html>
