@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>miskomega.com/dvaboinsfw</title>
+    <meta name="description" content="DVaBoi Femboy Model NSFW Links">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="miskomega.com/dvaboinsfw">
+    <meta property="og:description" content="DVaBoi Femboy Model NSFW Links">
+    <meta property="og:url" content="https://www.miskomega.com/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="miskomega.com/dvaboinsfw">
+    <meta name="twitter:description" content="DVaBoi Femboy Model NSFW Links">
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg:#050505;--surface:#0f0f0f;--border:#1e1e1e;--border-active:#404040;--text-main:#ffffff;--text-dim:#808080;--terminal-green:#00ff41;--dva-pink:#ff007a;
+            --misk-blue: #3b82f6;
+            --media-gray: #a3a3a3;
+            --indy-green: #22c55e;
+            --scanline-color: rgba(0, 255, 65, 0.03);
+            
+        }
+        
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(var(--scanline-color) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .header-area {
+            padding: 100px 5vw 40px 5vw;
+            max-width: 1400px;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 12px;
+            color: var(--terminal-green);
+            text-decoration: none;
+            font-size: 0.75rem;
+            transition: 0.3s;
+        }
+        .nav-back:hover { text-shadow: 0 0 8px var(--terminal-green); }
+
+        .system-status {
+            font-size: 0.7rem;
+            color: var(--terminal-green);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .status-link {
+            color: var(--terminal-green);
+            text-decoration: none;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        .status-link:hover {
+            color: #fff;
+            text-shadow: 0 0 10px var(--terminal-green);
+        }
+
+        section {
+            padding: 0 5vw 60px 5vw;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        .line-divider {
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px;
+            width: 100%;
+            position: relative;
+        }
+        .line-divider::after {
+            content: attr(data-id);
+            position: absolute;
+            right: 0;
+            top: -15px;
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .directory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            --accent: var(--misk-blue);
+        }
+
+        .data-cell {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            background: var(--bg);
+            padding: 30px;
+            aspect-ratio: 1 / 1;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .cell-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.1;
+            
+            transition: transform 0.6s ease, opacity 0.4s ease, filter 0.4s ease;
+            z-index: 0;
+        }
+        .data-cell:hover .cell-bg {
+            opacity: 0.35;
+            transform: scale(1.1);
+            filter: grayscale(0) contrast(1);
+        }
+
+        .data-cell span, .data-cell div { position: relative; z-index: 1; }
+
+        .data-cell:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+        .data-cell::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: 0.3s;
+            z-index: 2;
+        }
+        .data-cell:hover::before { transform: scaleX(1); }
+
+        .cell-index { font-size: 0.6rem; color: var(--text-dim); margin-bottom: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .cell-title {
+            display: block; font-size: 1.1rem; font-weight: 700; color: var(--text-main);
+            margin-bottom: 8px; text-transform: uppercase;
+        }
+        .cell-desc { display: block; font-size: 0.7rem; color: var(--text-dim); line-height: 1.4; }
+        .data-cell.coming-soon { opacity: 0.65; cursor: not-allowed; }
+        .soon-tag {
+            font-size: 0.55rem; color: var(--text-main); border: 1px solid var(--border-active);
+            padding: 1px 5px; letter-spacing: 0.5px; background: rgba(0,0,0,0.6); flex-shrink: 0;
+        }
+
+        a:focus-visible, button:focus-visible, .data-cell:focus-visible {
+            outline: 2px solid var(--accent, var(--terminal-green));
+            outline-offset: -2px;
+        }
+
+        #nsfw-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            padding: 20px;
+        }
+        .modal-box {
+            background: var(--surface);
+            border: 1px solid var(--dva-pink);
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 20px color-mix(in srgb, var(--dva-pink) 20%, transparent);
+        }
+        .modal-title {
+            color: var(--dva-pink);
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .modal-btns {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .btn {
+            background: none;
+            border: 1px solid var(--border-active);
+            color: var(--text-main);
+            padding: 12px 30px;
+            min-height: 44px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-yes:hover, .btn-yes:focus-visible { background: var(--dva-pink); border-color: var(--dva-pink); color: #fff; }
+        .btn-no:hover, .btn-no:focus-visible { background: var(--border-active); }
+
+        footer {
+            margin-top: auto;
+            padding: 80px 5vw;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        footer a { color: #b3b3b3; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.25s; }
+        footer a:hover { color: #ffffff; }
+        footer .foot-sub { font-size: 11px; color: #8f8f8f; letter-spacing: 1px; }
+
+        @media (hover: none) {
+            .cell-bg { opacity: 0.24; filter: grayscale(0.25) contrast(1.05); }
+            .data-cell::before { transform: scaleX(1); opacity: 0.6; }
+        }
+        @media (max-width: 640px) {
+            .header-area { padding: 60px 5vw 30px 5vw; }
+            .directory-grid { grid-template-columns: 1fr; }
+            .data-cell { aspect-ratio: auto; min-height: 150px; padding: 22px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+            .data-cell:hover .cell-bg { transform: none; }
+        }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    
+    <header class="header-area">
+        <div class="topbar"><a href="https://miskomega.com/" target="_self" class="nav-back">&lt; [RETURN TO HOME]</a></div>
+        <h1>DVaBoi NSFW Links</h1>
+        <div class="system-status">
+            <div style="width: 8px; height: 8px; background: var(--terminal-green); border-radius: 50%; animation: pulse 1.5s infinite; flex-shrink: 0;"></div>
+            <a href="https://kick.com/dvaboi" target="_blank" rel="noopener noreferrer" class="status-link">Live on Kick</a>
+        </div>
+    </header>
+
+    <div id="nsfw-modal" role="dialog" aria-modal="true" aria-labelledby="nsfw-modal-title" aria-describedby="nsfw-modal-desc" aria-hidden="true">
+        <div class="modal-box">
+            <div class="modal-title" id="nsfw-modal-title">!! WARNING: ADULT ONLY !!</div>
+            <p id="nsfw-modal-desc" style="font-size: 0.8rem; color: #b3b3b3;">The link you are about to access contains NSFW content. Are you 18+?</p>
+            <div class="modal-btns">
+                <button type="button" class="btn btn-yes" onclick="confirmNSFW()">YES</button>
+                <button type="button" class="btn btn-no" onclick="closeModal()">NO</button>
+            </div>
+        </div>
+    </div>
+
+    <section>
+        <div class="line-divider" data-id="Porn Links"></div>
+        <div class="directory-grid media-grid" style="--accent: #a3a3a3;">
+            <a href="https://onlyfans.com/dvaboi" target="_blank" rel="noopener noreferrer" class="data-cell nsfw-link" style="--accent: #ff007a;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png');" aria-hidden="true"></div>
+                <span class="cell-index">Only Fans</span>
+                <div><span class="cell-title">Only Fans</span><span class="cell-desc">Only Fans</span></div>
+            </a>
+            <a href="https://www.pornhub.com/model/dvaboi" target="_blank" rel="noopener noreferrer" class="data-cell nsfw-link" style="--accent: #ff007a;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png');" aria-hidden="true"></div>
+                <span class="cell-index">PornHub</span>
+                <div><span class="cell-title">PornHub</span><span class="cell-desc">PornHub</span></div>
+            </a>
+            <a href="https://www.redgifs.com/users/dvaboi" target="_blank" rel="noopener noreferrer" class="data-cell nsfw-link" style="--accent: #ff007a;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png');" aria-hidden="true"></div>
+                <span class="cell-index">RedGifs</span>
+                <div><span class="cell-title">RedGifs</span><span class="cell-desc">RedGifs</span></div>
+            </a>
+            <a href="https://www.reddit.com/user/xdvaboi/" target="_blank" rel="noopener noreferrer" class="data-cell nsfw-link" style="--accent: #ff007a;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png');" aria-hidden="true"></div>
+                <span class="cell-index">Reddit</span>
+                <div><span class="cell-title">Reddit</span><span class="cell-desc">Reddit</span></div>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <a href="https://miskomega.com" target="_self">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
+        <div class="foot-sub">EST. 2026 - MiskOmega</div>
+    </footer>
+
+    <script>
+        let pendingUrl = "";
+        let pendingTarget = "_self";
+        let lastTrigger = null;
+        const nsfwModal = document.getElementById('nsfw-modal');
+        
+        document.querySelectorAll('.data-cell').forEach((cell, index) => {
+            let background = cell.querySelector('.cell-bg');
+            if (background && background.style.backgroundImage) return;
+            if (!background) {
+                background = document.createElement('div');
+                background.className = 'cell-bg';
+                background.setAttribute('aria-hidden', 'true');
+                cell.prepend(background);
+            }
+            const titleText = (cell.querySelector('.cell-title')?.textContent || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'card';
+            const seed = titleText + '-' + index;
+            background.style.backgroundImage = 'url("https://picsum.photos/seed/miskomega-' + seed + '/700/700")';
+        });
+
+        document.querySelectorAll('.coming-soon').forEach(link => {
+            link.addEventListener('click', e => e.preventDefault());
+        });
+
+        document.querySelectorAll('.nsfw-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                lastTrigger = this;
+                pendingUrl = this.getAttribute('href') || this.href;
+                const baseTarget = document.querySelector('base')?.getAttribute('target') || '_self';
+                pendingTarget = this.getAttribute('target') || baseTarget;
+                nsfwModal.style.display = 'flex';
+                nsfwModal.setAttribute('aria-hidden', 'false');
+                const yesBtn = nsfwModal.querySelector('.btn-yes');
+                if (yesBtn) yesBtn.focus();
+            });
+        });
+
+        function closeModal() {
+            nsfwModal.style.display = 'none';
+            nsfwModal.setAttribute('aria-hidden', 'true');
+            pendingUrl = "";
+            if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+        }
+
+        function confirmNSFW() {
+            const url = pendingUrl;
+            const target = pendingTarget;
+            closeModal();
+            if (url && url !== '#') {
+                if (target === '_blank') window.open(url, '_blank', 'noopener,noreferrer');
+                else window.location.assign(url);
+            }
+        }
+
+        nsfwModal.addEventListener('click', function(e) {
+            if (e.target === nsfwModal) closeModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && nsfwModal.style.display === 'flex') closeModal();
+        });
+    </script>
+    
+    <script type="application/json" id="misk-editor-state">{"editorType":"links","docTitle":"miskomega.com/dvaboinsfw","heading":"DVaBoi NSFW Links","seoDesc":"DVaBoi Femboy Model NSFW Links","seoUrl":"https://www.miskomega.com/","seoImg":"","twitterCard":"summary","embedSafe":false,"baseBlank":false,"showRet":true,"retLabel":"[RETURN TO HOME]","retUrl":"https://miskomega.com/","showStatus":true,"statusText":"Live on Kick","statusUrl":"https://kick.com/dvaboi","statusNewTab":true,"statusNsfw":false,"cardMin":240,"cardAspect":"1 / 1","autoPicsum":true,"tint":false,"nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"The link you are about to access contains NSFW content. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"https://miskomega.com","footTarget":"_self","footSub":"EST. 2026 - MiskOmega","favicon":"favicon.png","music":"","bgMode":"color","bgImg":"","bgDim":50,"bgPat":"hex","patOp":12,"patSyms":"","hexSize":52,"hexRot":0,"starRot":false,"patAnim":true,"font":"JetBrains Mono","scan":true,"sections":[{"name":"Porn Links","theme":"media-grid","color":"#a3a3a3","cards":[{"index":"Only Fans","title":"Only Fans","desc":"Only Fans","url":"https://onlyfans.com/dvaboi","category":"","target":"_blank","img":"https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png","nsfw":true,"useAccent":true,"accent":"#ff007a"},{"index":"PornHub","title":"PornHub","desc":"PornHub","url":"https://www.pornhub.com/model/dvaboi","category":"","target":"_blank","img":"https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png","nsfw":true,"useAccent":true,"accent":"#ff007a"},{"index":"RedGifs","title":"RedGifs","desc":"RedGifs","url":"https://www.redgifs.com/users/dvaboi","category":"","target":"_blank","img":"https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png","nsfw":true,"useAccent":true,"accent":"#ff007a"},{"index":"Reddit","title":"Reddit","desc":"Reddit","url":"https://www.reddit.com/user/xdvaboi/","category":"","target":"_blank","img":"https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png","nsfw":true,"useAccent":true,"accent":"#ff007a"}]}],"bg":"#050505","surface":"#0f0f0f","border":"#1e1e1e","borderActive":"#404040","textMain":"#ffffff","textDim":"#808080","termGreen":"#00ff41","dvaPink":"#ff007a","patCol":"#00ff41","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"surface_m":"solid","surface_2":"#ffffff","surface_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"borderActive_m":"solid","borderActive_2":"#ffffff","borderActive_t":6,"textMain_m":"solid","textMain_2":"#ffffff","textMain_t":6,"textDim_m":"solid","textDim_2":"#ffffff","textDim_t":6,"termGreen_m":"solid","termGreen_2":"#ffffff","termGreen_t":6,"dvaPink_m":"solid","dvaPink_2":"#ffffff","dvaPink_t":6}</script>
+</body>
+</html>
