@@ -3,29 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>miskomega.com/charactergallery</title>
-    <meta name="description" content="MiskOmega visual archive and interactive gallery viewer.">
+    <title>miskomega.com</title>
+    <meta name="description" content="MiskOmega DVaBoi Femboy Model Game Director Design Studio">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="miskomega.com/charactergallery">
-    <meta property="og:description" content="MiskOmega visual archive and interactive gallery viewer.">
-    <meta property="og:image" content="https://u.cubeupload.com/miskomega/miskwave01.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="miskomega.com/charactergallery">
-    <meta name="twitter:description" content="MiskOmega visual archive and interactive gallery viewer.">
-    <meta name="twitter:image" content="https://u.cubeupload.com/miskomega/miskwave01.png">
+    <meta property="og:title" content="miskomega.com">
+    <meta property="og:description" content="MiskOmega DVaBoi Femboy Model Game Director Design Studio">
+    <meta property="og:url" content="https://www.miskomega.com/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="miskomega.com">
+    <meta name="twitter:description" content="MiskOmega DVaBoi Femboy Model Game Director Design Studio">
+    <link rel="icon" type="image/png" href="favicon.png">
     
-    <base target="_blank">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         
         :root {
-            --bg:#050505;--surface:#0f0f0f;--border:#1e1e1e;--border-active:#404040;--text-main:#ffffff;--text-dim:#808080;--nav-back:#00ff00;--status-col:#00ff00;--nsfw-col:#ff007a;
+            --bg:#050505;--surface:#0f0f0f;--border:#1e1e1e;--border-active:#404040;--text-main:#ffffff;--text-dim:#808080;--terminal-green:#00ff41;--dva-pink:#ff007a;
+            --misk-blue: #3b82f6;
+            --media-gray: #a3a3a3;
+            --indy-green: #22c55e;
             --scanline-color: rgba(0, 255, 65, 0.03);
-            --active-accent: #ff77bb;
             
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
         
 
         body {
@@ -39,642 +39,432 @@
         }
 
         body::before {
-            content: " "; position: fixed; inset: 0;
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
             background: linear-gradient(var(--scanline-color) 50%, rgba(0, 0, 0, 0) 50%);
-            background-size: 100% 4px; z-index: 1000; pointer-events: none; opacity: 0.5;
+            background-size: 100% 4px;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.5;
         }
 
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .header-area { padding: 80px 5vw 40px 5vw; width: 100%; max-width: 1400px; margin: 0 auto; animation: fadeIn 1s ease-out; }
+        .header-area {
+            padding: 100px 5vw 40px 5vw;
+            max-width: 1400px;
+            animation: fadeIn 1s ease-out;
+        }
         
-
         .nav-back {
-            color: var(--nav-back);
-            text-decoration: none; font-size: 0.8rem;
-            display: inline-block; margin-bottom: 20px; transition: 0.3s; cursor: pointer;
+            display: inline-block;
+            margin-bottom: 12px;
+            color: var(--terminal-green);
+            text-decoration: none;
+            font-size: 0.75rem;
+            transition: 0.3s;
         }
-        .nav-back:hover { text-decoration: underline; text-shadow: 0 0 8px var(--nav-back); }
+        .nav-back:hover { text-shadow: 0 0 8px var(--terminal-green); }
 
-        h1 { font-size: 2rem; text-transform: uppercase; letter-spacing: -1px; }
-
-        .system-status { font-size: 0.7rem; color: var(--status-col); margin-top: 10px; }
+        .system-status {
+            font-size: 0.7rem;
+            color: var(--terminal-green);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
         .status-link {
-            color: var(--status-col); text-decoration: none; transition: 0.3s;
-            display: flex; align-items: center; gap: 12px;
+            color: var(--terminal-green);
+            text-decoration: none;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
         }
-        .status-link:hover { color: #fff; text-shadow: 0 0 10px var(--status-col); }
-
-        .view-section { display: none; width: 100%; flex: 1; animation: fadeIn 0.5s ease-out; }
-        .view-section.active { display: block; }
-
-        .gallery-container { padding: 0 5vw 60px 5vw; max-width: 1400px; width: 100%; margin: 0 auto; }
-
-        .section-title {
-            border-bottom: 1px solid var(--border); margin-bottom: 25px; margin-top: 50px;
-            width: 100%; position: relative;
+        .status-link:hover {
+            color: #fff;
+            text-shadow: 0 0 10px var(--terminal-green);
         }
-        .section-title::after {
-            content: attr(data-id); position: absolute;
-            right: 0; top: -15px; font-size: 10px; color: var(--text-dim); text-transform: uppercase;
+
+        section {
+            padding: 0 5vw 60px 5vw;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        .line-divider {
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px;
+            width: 100%;
+            position: relative;
+        }
+        .line-divider::after {
+            content: attr(data-id);
+            position: absolute;
+            right: 0;
+            top: -15px;
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
         }
 
         .directory-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
             gap: 1px;
             background: var(--border);
             border: 1px solid var(--border);
+            margin-bottom: 20px;
+            --accent: var(--misk-blue);
         }
 
         .data-cell {
-            --accent: #3b82f6;
-            cursor: pointer;
-            display: flex; flex-direction: column; justify-content: space-between;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             text-decoration: none;
             background: var(--bg);
-            padding: 35px;
-            aspect-ratio: 2 / 3;
-            transition: background 0.3s ease;
-            position: relative; overflow: hidden;
+            padding: 30px;
+            aspect-ratio: 1 / 1;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
         }
 
-        img.cell-bg {
-            position: absolute; inset: 0; width: 100%; height: 100%;
-            object-fit: cover; opacity: 0.2;
+        .cell-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.1;
             
             transition: transform 0.6s ease, opacity 0.4s ease, filter 0.4s ease;
-            z-index: 0; pointer-events: none;
+            z-index: 0;
+        }
+        .data-cell:hover .cell-bg {
+            opacity: 0.35;
+            transform: scale(1.1);
+            filter: grayscale(0) contrast(1);
         }
 
-        .data-cell:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); z-index: 2; }
-        .data-cell:hover img.cell-bg { opacity: 0.5; transform: scale(1.1); filter: grayscale(0) contrast(1); }
+        .data-cell span, .data-cell div { position: relative; z-index: 1; }
+
+        .data-cell:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
         .data-cell::before {
-            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
-            transform: scaleX(0); transition: transform 0.3s ease; z-index: 2; background: var(--accent);
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: 0.3s;
+            z-index: 2;
         }
         .data-cell:hover::before { transform: scaleX(1); }
 
-        .data-cell span, .data-cell div { position: relative; z-index: 1; }
-        .cell-index { font-size: 0.6rem; color: var(--text-dim); margin-bottom: auto; }
-        .cell-title { display: block; font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; text-transform: uppercase; }
-        .cell-desc { display: block; font-size: 0.75rem; color: var(--text-dim); line-height: 1.5; }
-
-        .viewer-container {
-            width: 100%; max-width: 1200px; padding: 0 20px 40px 20px;
-            display: flex; flex-direction: column; align-items: center; margin: 0 auto;
+        .cell-index { font-size: 0.6rem; color: var(--text-dim); margin-bottom: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .cell-title {
+            display: block; font-size: 1.1rem; font-weight: 700; color: var(--text-main);
+            margin-bottom: 8px; text-transform: uppercase;
         }
-        .viewer-stage {
-            display: flex; align-items: stretch; justify-content: center;
-            margin-bottom: 20px; position: relative; z-index: 1500;
-        }
-        .comic-frame {
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            background: #000;
-            box-shadow: 0 0 50px rgba(0,0,0,0.8);
-            position: relative; transition: border-color 0.3s; user-select: none;
-        }
-        .comic-frame:hover { border-color: var(--active-accent); }
-        .comic-image {
-            width: 100%; height: auto; display: block;
-            min-height: 400px; background: #111;
-            max-height: 80vh; object-fit: contain; cursor: zoom-in;
-        }
-        .nav-handle {
-            width: 25px; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: all 0.3s ease;
-            background: var(--surface); border: 1px solid var(--border);
-            color: var(--text-dim); font-size: 1rem; font-weight: 700;
-        }
-        .nav-handle:hover {
-            background: color-mix(in srgb, var(--active-accent) 15%, #000);
-            border-color: var(--active-accent); color: var(--active-accent);
-            box-shadow: 0 0 15px color-mix(in srgb, var(--active-accent) 20%, transparent);
-        }
-        .nav-handle.prev { border-right: none; }
-        .nav-handle.next { border-left: none; }
-        @media (max-width: 600px) {
-            .nav-handle { width: 30px; }
-            .viewer-stage { flex-direction: row; }
+        .cell-desc { display: block; font-size: 0.7rem; color: var(--text-dim); line-height: 1.4; }
+        .data-cell.coming-soon { opacity: 0.65; cursor: not-allowed; }
+        .soon-tag {
+            font-size: 0.55rem; color: var(--text-main); border: 1px solid var(--border-active);
+            padding: 1px 5px; letter-spacing: 0.5px; background: rgba(0,0,0,0.6); flex-shrink: 0;
         }
 
-        .page-counter {
-            font-size: 0.7rem; color: var(--text-dim);
-            letter-spacing: 3px; text-transform: uppercase;
-            margin-bottom: 30px; text-align: center;
-        }
-        .carousel-container {
-            width: 100%; border-top: 1px solid var(--border);
-            padding: 20px 0; background: var(--surface);
-        }
-        .carousel-strip {
-            display: flex; gap: 10px; overflow-x: auto;
-            padding: 10px; scroll-behavior: smooth;
-        }
-        .carousel-strip::-webkit-scrollbar { height: 4px; }
-        .carousel-strip::-webkit-scrollbar-thumb { background: var(--border-active); }
-        .carousel-item {
-            flex-shrink: 0; height: 80px; width: 60px;
-            border: 1px solid var(--border); cursor: pointer;
-            transition: 0.2s; background: #000;
-        }
-        .carousel-item img {
-            width: 100%; height: 100%; object-fit: cover;
-            filter: brightness(0);
-            transition: filter 0.5s ease;
-        }
-        .carousel-item.active img, .carousel-item.visited img { filter: brightness(1); }
-        .carousel-item:hover { transform: translateY(-2px); border-color: var(--active-accent); }
-        .carousel-item.active {
-            border: 2px solid var(--active-accent);
-            box-shadow: 0 0 10px color-mix(in srgb, var(--active-accent) 20%, transparent);
+        a:focus-visible, button:focus-visible, .data-cell:focus-visible {
+            outline: 2px solid var(--accent, var(--terminal-green));
+            outline-offset: -2px;
         }
 
-        #fullscreen-modal {
-            display: none; position: fixed; inset: 0;
-            background: #000; z-index: 5000;
-            justify-content: center; align-items: center; overflow: hidden;
+        #nsfw-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            padding: 20px;
         }
-        .fs-image {
-            max-width: 100%; max-height: 100%; width: auto; height: auto;
-            object-fit: contain; user-select: none; cursor: zoom-in;
-            transform-origin: center center; will-change: transform;
+        .modal-box {
+            background: var(--surface);
+            border: 1px solid var(--dva-pink);
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 20px color-mix(in srgb, var(--dva-pink) 20%, transparent);
         }
-        .fs-image.zoomed { cursor: grab; }
-        .fs-image.zoomed:active { cursor: grabbing; }
-        .fs-close {
-            position: absolute; top: 20px; right: 20px;
-            color: var(--text-dim); font-size: 2rem; cursor: pointer;
-            z-index: 5002; transition: color 0.3s; font-family: sans-serif;
-            mix-blend-mode: difference;
+        .modal-title {
+            color: var(--dva-pink);
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
         }
-        .fs-close:hover { color: #fff; text-shadow: 0 0 10px #fff; }
-        .fs-nav {
-            position: absolute; top: 0; bottom: 0; width: 100px;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--text-dim); font-size: 3rem; cursor: pointer;
-            z-index: 5001; transition: color 0.3s, background 0.3s; user-select: none;
+        .modal-btns {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
         }
-        .fs-nav:hover { color: var(--active-accent); background: rgba(0,0,0,0.3); }
-        .fs-prev { left: 0; }
-        .fs-next { right: 0; }
+        .btn {
+            background: none;
+            border: 1px solid var(--border-active);
+            color: var(--text-main);
+            padding: 12px 30px;
+            min-height: 44px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-yes:hover, .btn-yes:focus-visible { background: var(--dva-pink); border-color: var(--dva-pink); color: #fff; }
+        .btn-no:hover, .btn-no:focus-visible { background: var(--border-active); }
 
         footer {
-            margin-top: auto; padding: 80px 5vw; border-top: 1px solid var(--border);
-            display: flex; flex-direction: column; align-items: center; gap: 15px;
+            margin-top: auto;
+            padding: 80px 5vw;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
         }
         footer a { color: #b3b3b3; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.25s; }
         footer a:hover { color: #ffffff; }
         footer .foot-sub { font-size: 11px; color: #8f8f8f; letter-spacing: 1px; }
 
-        a:focus-visible, button:focus-visible, .data-cell:focus-visible, .nav-handle:focus-visible, .carousel-item:focus-visible {
-            outline: 2px solid var(--active-accent);
-            outline-offset: -2px;
-        }
-
-        #nsfw-modal {
-            display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.95); z-index: 2000;
-            justify-content: center; align-items: center; backdrop-filter: blur(5px);
-            padding: 20px;
-        }
-        .modal-box {
-            background: var(--surface); border: 1px solid var(--nsfw-col);
-            padding: 40px; max-width: 400px; width: 100%; text-align: center;
-            box-shadow: 0 0 20px color-mix(in srgb, var(--nsfw-col) 20%, transparent);
-        }
-        .btn {
-            background: none; border: 1px solid var(--border-active);
-            color: var(--text-main); padding: 12px 30px; min-height: 44px; margin: 10px;
-            font-family: inherit; cursor: pointer; transition: 0.3s;
-        }
-        .btn:hover, .btn:focus-visible { background: var(--nsfw-col); border-color: var(--nsfw-col); color: #fff; }
-
         @media (hover: none) {
-            img.cell-bg { opacity: 0.35; filter: grayscale(0.2) contrast(1.05); }
+            .cell-bg { opacity: 0.24; filter: grayscale(0.25) contrast(1.05); }
             .data-cell::before { transform: scaleX(1); opacity: 0.6; }
         }
         @media (max-width: 640px) {
+            .header-area { padding: 60px 5vw 30px 5vw; }
             .directory-grid { grid-template-columns: 1fr; }
-            .data-cell { padding: 24px; aspect-ratio: 4 / 5; }
-            .header-area { padding-top: 60px; }
-            .nav-handle { width: 40px; }
+            .data-cell { aspect-ratio: auto; min-height: 150px; padding: 22px; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-            .data-cell:hover img.cell-bg { transform: none; }
+            .data-cell:hover .cell-bg { transform: none; }
         }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
     
     <header class="header-area">
-        <a href="https://www.miskomega.com/" target="_blank" rel="noopener noreferrer" class="nav-back" id="nav-back-btn">&lt; [RETURN HOME]</a>
-        <h1>Character Gallery</h1>
+        
+        <h1>MiskOmega DVaBoi</h1>
         <div class="system-status">
-            <a href="https://kick.com/dvaboi" class="status-link" target="_blank" rel="noopener noreferrer">
-                <div style="width: 8px; height: 8px; background: var(--status-col); border-radius: 50%; animation: pulse 1.5s infinite; flex-shrink: 0;"></div>
-                Live on Kick
-            </a>
+            <div style="width: 8px; height: 8px; background: var(--terminal-green); border-radius: 50%; animation: pulse 1.5s infinite; flex-shrink: 0;"></div>
+            <a href="https://kick.com/dvaboi" target="_blank" rel="noopener noreferrer" class="status-link">Live on Kick</a>
         </div>
     </header>
 
     <div id="nsfw-modal" role="dialog" aria-modal="true" aria-labelledby="nsfw-modal-title" aria-describedby="nsfw-modal-desc" aria-hidden="true">
         <div class="modal-box">
-            <div id="nsfw-modal-title" style="color: var(--nsfw-col); font-weight: 700; margin-bottom: 10px; text-transform: uppercase;">!! WARNING: ADULT ONLY !!</div>
-            <p id="nsfw-modal-desc" style="font-size: 0.8rem; color: #b3b3b3;">Accessing restricted visual data. Are you 18+?</p>
-            <div style="margin-top: 25px;">
+            <div class="modal-title" id="nsfw-modal-title">!! WARNING: ADULT ONLY !!</div>
+            <p id="nsfw-modal-desc" style="font-size: 0.8rem; color: #b3b3b3;">The link you are about to access contains NSFW content. Are you 18+?</p>
+            <div class="modal-btns">
                 <button type="button" class="btn btn-yes" onclick="confirmNSFW()">YES</button>
                 <button type="button" class="btn btn-no" onclick="closeModal()">NO</button>
             </div>
         </div>
     </div>
 
-    <div id="fullscreen-modal" role="dialog" aria-modal="true" aria-label="Fullscreen viewer" aria-hidden="true">
-        <div class="fs-close" onclick="closeFullscreen()" role="button" tabindex="0" aria-label="Close fullscreen">&times;</div>
-        <div class="fs-nav fs-prev" onclick="changePage(-1)" role="button" tabindex="0" aria-label="Previous image">&#8249;</div>
-        <div class="fs-nav fs-next" onclick="changePage(1)" role="button" tabindex="0" aria-label="Next image">&#8250;</div>
-        <img id="fs-image" class="fs-image" src="" alt="Fullscreen">
-    </div>
-
-    <div id="gallery-view" class="view-section active">
-        <div class="gallery-container" id="grid-container"></div>
-    </div>
-
-    <div id="viewer-view" class="view-section">
-        <div class="viewer-container">
-            <div class="viewer-stage" id="viewer-stage">
-                <div class="nav-handle prev" onclick="changePage(-1)" role="button" tabindex="0" aria-label="Previous page" title="Previous">&#8249;</div>
-                <div class="comic-frame" id="viewer-frame">
-                    <img id="comic-page" src="" class="comic-image" alt="Comic Page" onclick="openFullscreen()" title="Click for Fullscreen">
-                </div>
-                <div class="nav-handle next" onclick="changePage(1)" role="button" tabindex="0" aria-label="Next page" title="Next">&#8250;</div>
-            </div>
-            <div class="page-counter" id="page-counter">LOADING...</div>
-            <div class="carousel-container">
-                <div style="font-size: 10px; color: var(--text-dim); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;"></div>
-                <div class="carousel-strip" id="carousel-strip"></div>
-            </div>
+    <section>
+        <div class="line-divider" data-id="Social Media Links"></div>
+        <div class="directory-grid media-grid" style="--accent: #a3a3a3;">
+            <a href="https://www.paypal.com/paypalme/dvaboi" target="_blank" rel="noopener noreferrer" class="data-cell" style="--accent: #ffff00;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/dvaboipaypal.png');" aria-hidden="true"></div>
+                <span class="cell-index">Support Me!</span>
+                <div><span class="cell-title">Paypal</span><span class="cell-desc">Send Me Cash!</span></div>
+            </a>
+            <a href="https://kick.com/dvaboi" target="_blank" rel="noopener noreferrer" class="data-cell" style="--accent: #00ff00;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/DVaBoiDecember28th20.png');" aria-hidden="true"></div>
+                <span class="cell-index">CHAT! HELP ME GROW!</span>
+                <div><span class="cell-title">Kick</span><span class="cell-desc">ETERNALLY LIVE ON CAMERA</span></div>
+            </a>
+            <a href="https://www.youtube.com/@FollowDVaBoi" target="_blank" rel="noopener noreferrer" class="data-cell" style="--accent: #ff0000;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/dvaboiyt1112.png');" aria-hidden="true"></div>
+                <span class="cell-index">Subscribe to my Channel!</span>
+                <div><span class="cell-title">YouTube</span><span class="cell-desc">VOD Archive</span></div>
+            </a>
+            <a href="https://x.com/DVaBoi" target="_blank" rel="noopener noreferrer" class="data-cell" style="--accent: #007fff;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/xxxxx.png');" aria-hidden="true"></div>
+                <span class="cell-index">DVaBoi X Twitter</span>
+                <div><span class="cell-title">X</span><span class="cell-desc">Twitter</span></div>
+            </a>
+            <a href="https://www.miskomega.com/dvaboinsfw" target="_self" class="data-cell nsfw-link" style="--accent: #ff007a;">
+                <div class="cell-bg" style="background-image: url('https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png');" aria-hidden="true"></div>
+                <span class="cell-index">See EVERYTHING BE WARNED!</span>
+                <div><span class="cell-title">NSFW MODELING</span><span class="cell-desc">Adult content. [NSFW]</span></div>
+            </a>
         </div>
-    </div>
+    </section>
+
+    <section>
+        <div class="line-divider" data-id="Interactive Media Development"></div>
+        <div class="directory-grid media-grid" style="--accent: #a3a3a3;">
+            <a href="https://www.miskomega.com/games" target="_self" class="data-cell" style="--accent: #007fff;">
+                <span class="cell-index">Game Development</span>
+                <div><span class="cell-title">Games</span><span class="cell-desc">Godot Gemini HTML</span></div>
+            </a>
+            <a href="https://www.miskomega.com/comics" target="_self" class="data-cell" style="--accent: #ff0000;">
+                <span class="cell-index">Comic Book Development</span>
+                <div><span class="cell-title">Comics</span><span class="cell-desc">Gemini</span></div>
+            </a>
+            <a href="https://www.miskomega.com/charactergallery" target="_self" class="data-cell" style="--accent: #ff007f;">
+                <span class="cell-index">Character Development</span>
+                <div><span class="cell-title">Character Gallery</span><span class="cell-desc">Gemini / Chat GPT / Grok</span></div>
+            </a>
+            <a href="https://www.miskomega.com/gtaroleplay" target="_self" class="data-cell" style="--accent: #7f00ff;">
+                <span class="cell-index">Urban City Roleplay</span>
+                <div><span class="cell-title">GTA Roleplay</span><span class="cell-desc">Scripts / Item Images</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon" style="--accent: #ff007f;">
+                <span class="cell-index">Animation Development<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Animated Universe</span><span class="cell-desc">Sora 2 / Gemini / Grok</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon" style="--accent: #007fff;">
+                <span class="cell-index">Live Action Development<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Cinematic Universe</span><span class="cell-desc">Sora 2 / Gemini / Grok</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon" style="--accent: #007fff;">
+                <span class="cell-index">Music Development<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Music</span><span class="cell-desc">Udio / Gemini</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon">
+                <span class="cell-index">Text to Speech<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Voice Actors</span><span class="cell-desc">ElevenLabs / Chatterbox</span></div>
+            </a>
+        </div>
+    </section>
+
+    <section>
+        <div class="line-divider" data-id="MEDIA DATABASES"></div>
+        <div class="directory-grid media-grid" style="--accent: #a3a3a3;">
+            <a href="https://www.miskomega.com/movies" target="_self" class="data-cell" style="--accent: #007fff;">
+                <span class="cell-index">Database</span>
+                <div><span class="cell-title">Movies</span><span class="cell-desc">Articles Reviews</span></div>
+            </a>
+            <a href="https://www.miskomega.com/tvshows" target="_self" class="data-cell" style="--accent: #ff0000;">
+                <span class="cell-index">Database</span>
+                <div><span class="cell-title">TV Shows</span><span class="cell-desc">Articles Reviews</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon" style="--accent: #ff0000;">
+                <span class="cell-index">Database<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Anime</span><span class="cell-desc">Articles Reviews</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon" style="--accent: #7f00ff;">
+                <span class="cell-index">Database<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Audio Books</span><span class="cell-desc">Articles Reviews</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon">
+                <span class="cell-index">Popular Mechanics<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Science &amp; Engineering</span><span class="cell-desc">Articles</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon">
+                <span class="cell-index">History<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">History</span><span class="cell-desc">Articles</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon">
+                <span class="cell-index">Public Figures<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">People</span><span class="cell-desc">Articles</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon">
+                <span class="cell-index">Places<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Places</span><span class="cell-desc">Articles</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon" style="--accent: #ff0000;">
+                <span class="cell-index">Fictional Characters<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Fictional Characters</span><span class="cell-desc">Articles</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon" style="--accent: #ffff00;">
+                <span class="cell-index">Database<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Pokemon</span><span class="cell-desc">Articles</span></div>
+            </a>
+            <a href="#" aria-disabled="true" class="data-cell coming-soon" style="--accent: #0000ff;">
+                <span class="cell-index">Database<span class="soon-tag">COMING SOON</span></span>
+                <div><span class="cell-title">Guns</span><span class="cell-desc">Articles</span></div>
+            </a>
+        </div>
+    </section>
 
     <footer>
-        <a href="https://www.miskomega.com/" target="_blank" rel="noopener noreferrer">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
+        <a href="https://miskomega.com" target="_self">MISKOMEGA.COM // DVaBoi - MiskOmega</a>
         <div class="foot-sub">EST. 2026 - MiskOmega</div>
     </footer>
 
     <script>
-        const HOME_LABEL = "< [RETURN HOME]";
-        const HOME_URL = "https://www.miskomega.com/";
-        const HOME_NEW_TAB = true;
-        const ZOOM_LEVEL = 2.5;
-        const galleryData = [{"id":"Misk","section":"Misk Animated","title":"Gallery 01","desc":"Gallery 01","color":"#007fff","nsfw":false,"cover":"https://u.cubeupload.com/miskomega/miskwave01.png","pages":["https://u.cubeupload.com/miskomega/miskwave01.png","https://u.cubeupload.com/miskomega/miskp9001.png","https://u.cubeupload.com/miskomega/misksubway01.png"]},{"id":"Sora Videos","section":"Misk Animated","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"Jade Volta","section":"Jade Volta Animated","title":"Gallery 01","desc":"Gallery 01","color":"#ff007f","nsfw":false,"cover":"https://u.cubeupload.com/miskomega/jadevoltawave01.png","pages":["https://u.cubeupload.com/miskomega/jadevoltawave01.png","https://u.cubeupload.com/miskomega/jadevoltaball01.png","https://u.cubeupload.com/miskomega/jadevoltascifiswimwe.png"]},{"id":"Sora Videos","section":"Jade Volta Animated","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"MiskOmega","section":"MiskOmega","title":"Misk Jacked","desc":"Misk Jacked","color":"#007fff","nsfw":false,"cover":"https://u.cubeupload.com/miskomega/miskomegajackedcasua.png","pages":["https://u.cubeupload.com/miskomega/miskomegajackedcasua.png","https://u.cubeupload.com/miskomega/miskomegajackedunder.png","https://u.cubeupload.com/miskomega/miskomegajackedoutfi.png"]},{"id":"Sora Videos","section":"MiskOmega","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"Gallery 01","section":"Jade Volta European","title":"Gallery 01","desc":"Gallery 01","color":"#ff007f","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","section":"Jade Volta European","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"Gallery 01","section":"Jade Volta American","title":"Gallery 01","desc":"Gallery 01","color":"#ff007f","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","section":"Jade Volta American","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"Gallery 01","section":"Jade Volta Other","title":"Gallery 01","desc":"Gallery 01","color":"#ff007f","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","section":"Jade Volta Other","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"Gallery 01","section":"Betsy","title":"Gallery 01","desc":"Gallery 01","color":"#ff0000","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","section":"Betsy","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"Gallery 01","section":"Ace","title":"Gallery 01","desc":"Gallery 01","color":"#00ff00","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","section":"Ace","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"Gallery 01","section":"Blondes","title":"Gallery 01","desc":"Gallery 01","color":"#ffff00","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","section":"Blondes","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]},{"id":"Gallery 01","section":"Brunettes","title":"Gallery 01","desc":"Gallery 01","color":"#ff7f00","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","section":"Brunettes","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}];
-
-        let currentGalleryItem = null;
-        let currentPages = [];
-        let currentPageIndex = 0;
-        let pendingItem = null;
-
-        let isZoomed = false, zoomScale = 1, panX = 0, panY = 0;
-        let isPanning = false, startPanX = 0, startPanY = 0, totalDragDistance = 0;
-
-        const gridView = document.getElementById('gallery-view');
-        const viewerView = document.getElementById('viewer-view');
-        const gridContainer = document.getElementById('grid-container');
-        const navBackBtn = document.getElementById('nav-back-btn');
-        const modal = document.getElementById('nsfw-modal');
-        const viewerStage = document.getElementById('viewer-stage');
-        const counterElement = document.getElementById('page-counter');
-        const carouselStrip = document.getElementById('carousel-strip');
-        const fsModal = document.getElementById('fullscreen-modal');
-        const fsImage = document.getElementById('fs-image');
-
-        let touchStartX = 0, touchEndX = 0;
-        const minSwipeDistance = 50;
-
-        function init() {
-            renderGrid();
-            setupInteractions();
-        }
-
-        function setupInteractions() {
-            viewerStage.addEventListener('touchstart', (e) => touchStartX = e.changedTouches[0].screenX, {passive: true});
-            viewerStage.addEventListener('touchend', (e) => {
-                touchEndX = e.changedTouches[0].screenX;
-                handleSwipe();
-            }, {passive: true});
-
-            fsImage.addEventListener('click', toggleZoom);
-            fsImage.addEventListener('mousedown', startPan);
-            window.addEventListener('mousemove', movePan);
-            window.addEventListener('mouseup', endPan);
-            fsImage.addEventListener('touchstart', startPan, {passive: false});
-            fsImage.addEventListener('touchmove', movePan, {passive: false});
-            fsImage.addEventListener('touchend', endPan);
-        }
-
-        function resetZoom() {
-            isZoomed = false; zoomScale = 1; panX = 0; panY = 0; isPanning = false;
-            fsImage.classList.remove('zoomed');
-            fsImage.style.transition = 'transform 0.3s ease';
-            fsImage.style.transform = 'translate(0px, 0px) scale(1)';
-            fsImage.style.cursor = 'zoom-in';
-            if (currentGalleryItem) updateViewerState();
-        }
-
-        function toggleZoom(e) {
-            e.stopPropagation();
-            if (totalDragDistance > 10) return;
-            if (isZoomed) {
-                resetZoom();
-            } else {
-                isZoomed = true;
-                zoomScale = ZOOM_LEVEL;
-                document.querySelector('.fs-prev').style.display = 'none';
-                document.querySelector('.fs-next').style.display = 'none';
-                const rect = fsImage.getBoundingClientRect();
-                const deltaX = (e.clientX - rect.left) - (rect.width / 2);
-                const deltaY = (e.clientY - rect.top) - (rect.height / 2);
-                panX = -deltaX * zoomScale;
-                panY = -deltaY * zoomScale;
-                fsImage.classList.add('zoomed');
-                fsImage.style.transition = 'transform 0.3s ease';
-                fsImage.style.cursor = 'zoom-out';
-                updateTransform();
-            }
-        }
-
-        function updateTransform() {
-            fsImage.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + zoomScale + ')';
-        }
-
-        function startPan(e) {
-            totalDragDistance = 0;
-            if (!isZoomed) {
-                if (e.type === 'touchstart') touchStartX = e.changedTouches[0].screenX;
-                return;
-            }
-            isPanning = true;
-            fsImage.style.transition = 'none';
-            if (e.type === 'mousedown') {
-                startPanX = e.clientX - panX; startPanY = e.clientY - panY;
-                e.preventDefault();
-            } else if (e.type === 'touchstart') {
-                startPanX = e.touches[0].clientX - panX; startPanY = e.touches[0].clientY - panY;
-            }
-        }
-
-        function movePan(e) {
-            if (e.type === 'mousemove' && e.buttons === 0) return;
-            if (!isZoomed || !isPanning) return;
-            e.preventDefault();
-            const clientX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
-            const clientY = e.type === 'mousemove' ? e.clientY : e.touches[0].clientY;
-            const newPanX = clientX - startPanX, newPanY = clientY - startPanY;
-            totalDragDistance += Math.hypot(newPanX - panX, newPanY - panY);
-            panX = newPanX; panY = newPanY;
-            updateTransform();
-        }
-
-        function endPan(e) {
-            if (!isZoomed) {
-                if (e.type === 'touchend') { touchEndX = e.changedTouches[0].screenX; handleSwipe(); }
-                return;
-            }
-            isPanning = false;
-        }
-
-        function handleSwipe() {
-            if (isZoomed) return;
-            const distance = touchEndX - touchStartX;
-            if (Math.abs(distance) > minSwipeDistance) changePage(distance < 0 ? 1 : -1);
-        }
-
-        function thumbUrl(url) {
-            const m = String(url).match(/youtube\.com\/embed\/([A-Za-z0-9_-]+)/);
-            return m ? 'https://img.youtube.com/vi/' + m[1] + '/hqdefault.jpg' : url;
-        }
-
-        function renderGrid() {
-            gridContainer.innerHTML = '';
-            const sections = {};
-            galleryData.forEach(item => {
-                if (!sections[item.section]) sections[item.section] = [];
-                sections[item.section].push(item);
-            });
-
-            for (const [sectionName, items] of Object.entries(sections)) {
-                const titleDiv = document.createElement('div');
-                titleDiv.className = 'section-title';
-                titleDiv.setAttribute('data-id', sectionName);
-                gridContainer.appendChild(titleDiv);
-
-                const gridDiv = document.createElement('div');
-                gridDiv.className = 'directory-grid';
-                if (items[0]) gridDiv.style.setProperty('--accent', items[0].color);
-
-                items.forEach(item => {
-                    const cell = document.createElement('div');
-                    cell.className = 'data-cell';
-                    cell.setAttribute('role', 'button');
-                    cell.setAttribute('tabindex', '0');
-                    cell.setAttribute('aria-label', 'Open ' + item.title);
-                    cell.style.setProperty('--accent', item.color);
-                    cell.onclick = () => tryOpenViewer(item, cell);
-                    cell.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tryOpenViewer(item, cell); } };
-
-                    const img = document.createElement('img');
-                    img.src = item.cover; img.alt = ''; img.className = 'cell-bg'; img.loading = 'lazy';
-                    const idx = document.createElement('span');
-                    idx.className = 'cell-index'; idx.textContent = item.id;
-                    const wrap = document.createElement('div');
-                    const ttl = document.createElement('span');
-                    ttl.className = 'cell-title'; ttl.textContent = item.title;
-                    const dsc = document.createElement('span');
-                    dsc.className = 'cell-desc'; dsc.textContent = item.desc;
-                    wrap.appendChild(ttl); wrap.appendChild(dsc);
-                    cell.appendChild(img); cell.appendChild(idx); cell.appendChild(wrap);
-                    gridDiv.appendChild(cell);
-                });
-                gridContainer.appendChild(gridDiv);
-            }
-        }
-
+        let pendingUrl = "";
+        let pendingTarget = "_self";
         let lastTrigger = null;
-        function tryOpenViewer(item, triggerEl) {
-            if (item.nsfw) {
-                lastTrigger = triggerEl || null;
-                pendingItem = item;
-                modal.style.display = 'flex';
-                modal.setAttribute('aria-hidden', 'false');
-                const yesBtn = modal.querySelector('.btn-yes');
-                if (yesBtn) yesBtn.focus();
-            } else launchGalleryViewer(item);
-        }
+        const nsfwModal = document.getElementById('nsfw-modal');
+        
+        document.querySelectorAll('.data-cell').forEach((cell, index) => {
+            let background = cell.querySelector('.cell-bg');
+            if (background && background.style.backgroundImage) return;
+            if (!background) {
+                background = document.createElement('div');
+                background.className = 'cell-bg';
+                background.setAttribute('aria-hidden', 'true');
+                cell.prepend(background);
+            }
+            const titleText = (cell.querySelector('.cell-title')?.textContent || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'card';
+            const seed = titleText + '-' + index;
+            background.style.backgroundImage = 'url("https://picsum.photos/seed/miskomega-' + seed + '/700/700")';
+        });
 
-        function confirmNSFW() {
-            const item = pendingItem;
-            modal.style.display = 'none';
-            modal.setAttribute('aria-hidden', 'true');
-            pendingItem = null;
-            if (item) launchGalleryViewer(item);
-        }
+        document.querySelectorAll('.coming-soon').forEach(link => {
+            link.addEventListener('click', e => e.preventDefault());
+        });
+
+        document.querySelectorAll('.nsfw-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                lastTrigger = this;
+                pendingUrl = this.getAttribute('href') || this.href;
+                const baseTarget = document.querySelector('base')?.getAttribute('target') || '_self';
+                pendingTarget = this.getAttribute('target') || baseTarget;
+                nsfwModal.style.display = 'flex';
+                nsfwModal.setAttribute('aria-hidden', 'false');
+                const yesBtn = nsfwModal.querySelector('.btn-yes');
+                if (yesBtn) yesBtn.focus();
+            });
+        });
 
         function closeModal() {
-            modal.style.display = 'none';
-            modal.setAttribute('aria-hidden', 'true');
-            pendingItem = null;
+            nsfwModal.style.display = 'none';
+            nsfwModal.setAttribute('aria-hidden', 'true');
+            pendingUrl = "";
             if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
         }
 
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
+        function confirmNSFW() {
+            const url = pendingUrl;
+            const target = pendingTarget;
+            closeModal();
+            if (url && url !== '#') {
+                if (target === '_blank') window.open(url, '_blank', 'noopener,noreferrer');
+                else window.location.assign(url);
+            }
+        }
+
+        nsfwModal.addEventListener('click', function(e) {
+            if (e.target === nsfwModal) closeModal();
         });
 
-        function launchGalleryViewer(targetItem) {
-            currentGalleryItem = targetItem;
-            currentPages = targetItem.pages;
-            currentPageIndex = 0;
-            document.documentElement.style.setProperty('--active-accent', targetItem.color);
-            buildCarousel();
-            updateViewerState();
-
-            gridView.classList.remove('active');
-            viewerView.classList.add('active');
-            window.scrollTo(0, 0);
-
-            navBackBtn.textContent = '< [BACK TO ' + targetItem.section + ']';
-            navBackBtn.removeAttribute('href');
-            navBackBtn.removeAttribute('target');
-            navBackBtn.removeAttribute('rel');
-            navBackBtn.onclick = (e) => { e.preventDefault(); closeViewer(); };
-        }
-
-        function closeViewer() {
-            viewerView.classList.remove('active');
-            gridView.classList.add('active');
-            closeFullscreen();
-            navBackBtn.textContent = HOME_LABEL;
-            navBackBtn.setAttribute('href', HOME_URL);
-            if (HOME_NEW_TAB) {
-                navBackBtn.setAttribute('target', '_blank');
-                navBackBtn.setAttribute('rel', 'noopener noreferrer');
-            }
-            navBackBtn.onclick = null;
-        }
-
-        function openFullscreen() {
-            fsModal.style.display = 'flex';
-            resetZoom();
-            fsImage.src = currentPages[currentPageIndex];
-        }
-
-        function closeFullscreen() {
-            fsModal.style.display = 'none';
-            isZoomed = false; zoomScale = 1; panX = 0; panY = 0; isPanning = false;
-            fsImage.classList.remove('zoomed');
-            fsImage.style.transform = 'translate(0px, 0px) scale(1)';
-        }
-
-        function changePage(direction) {
-            const newIndex = currentPageIndex + direction;
-            if (newIndex >= 0 && newIndex < currentPages.length) {
-                currentPageIndex = newIndex;
-                resetZoom();
-                updateViewerState();
-            }
-        }
-
-        function updateViewerState() {
-            const currentUrl = currentPages[currentPageIndex] || '';
-            const viewerFrame = document.getElementById('viewer-frame');
-            const isVideo = currentUrl.includes('youtube.com/embed');
-
-            viewerFrame.innerHTML = '';
-            if (isVideo) {
-                const ifr = document.createElement('iframe');
-                ifr.src = currentUrl;
-                ifr.style.cssText = 'width: 315px; height: 560px; border: none; display: block; margin: 0 auto;';
-                ifr.setAttribute('allow', 'autoplay; encrypted-media');
-                ifr.setAttribute('allowfullscreen', '');
-                viewerFrame.appendChild(ifr);
-            } else {
-                const img = document.createElement('img');
-                img.id = 'comic-page'; img.src = currentUrl; img.className = 'comic-image';
-                img.alt = currentGalleryItem.title; img.title = 'Click for Fullscreen';
-                img.onclick = openFullscreen;
-                viewerFrame.appendChild(img);
-            }
-
-            if (fsModal.style.display === 'flex' && !isVideo) fsImage.src = currentUrl;
-
-            counterElement.textContent = '[ ' + currentGalleryItem.title + ' ] PAGE ' + String(currentPageIndex + 1).padStart(2, '0') + ' / ' + String(currentPages.length).padStart(2, '0');
-            counterElement.style.color = currentGalleryItem.color;
-
-            const prevHandle = document.querySelector('.nav-handle.prev');
-            const nextHandle = document.querySelector('.nav-handle.next');
-            const fsPrev = document.querySelector('.fs-prev');
-            const fsNext = document.querySelector('.fs-next');
-
-            if (currentPageIndex === 0) {
-                prevHandle.style.opacity = '0'; prevHandle.style.pointerEvents = 'none';
-                fsPrev.style.display = 'none';
-            } else {
-                prevHandle.style.opacity = '1'; prevHandle.style.pointerEvents = 'auto';
-                fsPrev.style.display = 'flex';
-            }
-
-            if (currentPageIndex === currentPages.length - 1) {
-                nextHandle.style.opacity = '0'; nextHandle.style.pointerEvents = 'none';
-                fsNext.style.display = 'none';
-            } else {
-                nextHandle.style.opacity = '1'; nextHandle.style.pointerEvents = 'auto';
-                fsNext.style.display = 'flex';
-            }
-
-            document.querySelectorAll('.carousel-item').forEach((el, idx) => {
-                if (idx === currentPageIndex) {
-                    el.classList.add('active'); el.classList.add('visited');
-                    el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-                } else {
-                    el.classList.remove('active');
-                }
-            });
-        }
-
-        function buildCarousel() {
-            carouselStrip.innerHTML = '';
-            currentPages.forEach((url, index) => {
-                const thumb = document.createElement('div');
-                thumb.className = 'carousel-item';
-                thumb.onclick = () => { currentPageIndex = index; updateViewerState(); };
-                const img = document.createElement('img');
-                img.src = thumbUrl(url); img.loading = 'lazy';
-                thumb.appendChild(img);
-                carouselStrip.appendChild(thumb);
-            });
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal.style.display === 'flex') {
-                closeModal();
-                return;
-            }
-            if (viewerView.classList.contains('active')) {
-                if (e.key === 'ArrowLeft') changePage(-1);
-                if (e.key === 'ArrowRight') changePage(1);
-                if (e.key === 'Escape') {
-                    if (fsModal.style.display === 'flex') closeFullscreen();
-                    else closeViewer();
-                }
-            }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && nsfwModal.style.display === 'flex') closeModal();
         });
-
-        init();
     </script>
     
-    <script type="application/json" id="misk-editor-state">{"editorType":"gallery","docTitle":"miskomega.com/charactergallery","heading":"Character Gallery","seoDesc":"MiskOmega visual archive and interactive gallery viewer.","seoUrl":"","seoImg":"","twitterCard":"summary_large_image","retLabel":"[RETURN HOME]","retUrl":"https://www.miskomega.com/","embedSafe":true,"showStatus":true,"statusText":"Live on Kick","statusUrl":"https://kick.com/dvaboi","carouselLabel":"","cardMin":280,"zoomScale":2.5,"hideUnvisited":true,"tint":false,"nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"Accessing restricted visual data. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"https://www.miskomega.com/","footSub":"EST. 2026 - MiskOmega","favicon":"","music":"","bgMode":"color","bgImg":"","bgDim":50,"bgPat":"matrix","patOp":12,"patSyms":"","hexSize":52,"hexRot":90,"starRot":false,"patAnim":false,"font":"JetBrains Mono","scan":true,"sections":[{"name":"Misk Animated","defaultColor":"#007fff","items":[{"id":"Misk","title":"Gallery 01","desc":"Gallery 01","color":"#007fff","nsfw":false,"cover":"https://u.cubeupload.com/miskomega/miskwave01.png","pages":["https://u.cubeupload.com/miskomega/miskwave01.png","https://u.cubeupload.com/miskomega/miskp9001.png","https://u.cubeupload.com/miskomega/misksubway01.png"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"Jade Volta Animated","defaultColor":"#ff007f","items":[{"id":"Jade Volta","title":"Gallery 01","desc":"Gallery 01","color":"#ff007f","nsfw":false,"cover":"https://u.cubeupload.com/miskomega/jadevoltawave01.png","pages":["https://u.cubeupload.com/miskomega/jadevoltawave01.png","https://u.cubeupload.com/miskomega/jadevoltaball01.png","https://u.cubeupload.com/miskomega/jadevoltascifiswimwe.png"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"MiskOmega","defaultColor":"#007fff","items":[{"id":"MiskOmega","title":"Misk Jacked","desc":"Misk Jacked","color":"#007fff","nsfw":false,"cover":"https://u.cubeupload.com/miskomega/miskomegajackedcasua.png","pages":["https://u.cubeupload.com/miskomega/miskomegajackedcasua.png","https://u.cubeupload.com/miskomega/miskomegajackedunder.png","https://u.cubeupload.com/miskomega/miskomegajackedoutfi.png"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"Jade Volta European","defaultColor":"#ff007f","items":[{"id":"Gallery 01","title":"Gallery 01","desc":"Gallery 01","color":"#ff007f","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"Jade Volta American","defaultColor":"#ff007f","items":[{"id":"Gallery 01","title":"Gallery 01","desc":"Gallery 01","color":"#ff007f","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"Jade Volta Other","defaultColor":"#ff007f","items":[{"id":"Gallery 01","title":"Gallery 01","desc":"Gallery 01","color":"#ff007f","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"Betsy","defaultColor":"#ff0000","items":[{"id":"Gallery 01","title":"Gallery 01","desc":"Gallery 01","color":"#ff0000","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"Ace","defaultColor":"#00ff00","items":[{"id":"Gallery 01","title":"Gallery 01","desc":"Gallery 01","color":"#00ff00","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"Blondes","defaultColor":"#ffff00","items":[{"id":"Gallery 01","title":"Gallery 01","desc":"Gallery 01","color":"#ffff00","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]},{"name":"Brunettes","defaultColor":"#ff7f00","items":[{"id":"Gallery 01","title":"Gallery 01","desc":"Gallery 01","color":"#ff7f00","nsfw":false,"cover":"https://picsum.photos/800/1200?random=2","pages":["https://picsum.photos/800/1200?random=2","https://picsum.photos/800/1200?random=201","https://picsum.photos/800/1200?random=202"]},{"id":"Sora Videos","title":"Sora Videos","desc":"Sora Videos","color":"#ffffff","nsfw":false,"cover":"https://picsum.photos/800/1200?random=3","pages":["https://www.youtube.com/embed/ooGHe8EeXbQ?autoplay=1&mute=1&loop=1&playlist=ooGHe8EeXbQ"]}]}],"bg":"#050505","surface":"#0f0f0f","border":"#1e1e1e","borderActive":"#404040","textMain":"#ffffff","textDim":"#808080","navBack":"#00ff00","statusCol":"#00ff00","nsfwCol":"#ff007a","activeAccent":"#ff77bb","patCol":"#ff007a","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"surface_m":"solid","surface_2":"#ffffff","surface_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"borderActive_m":"solid","borderActive_2":"#ffffff","borderActive_t":6,"textMain_m":"solid","textMain_2":"#ffffff","textMain_t":6,"textDim_m":"solid","textDim_2":"#ffffff","textDim_t":6,"navBack_m":"solid","navBack_2":"#ffffff","navBack_t":6,"statusCol_m":"solid","statusCol_2":"#ffffff","statusCol_t":6,"nsfwCol_m":"solid","nsfwCol_2":"#ffffff","nsfwCol_t":6}</script>
+    <script type="application/json" id="misk-editor-state">{"editorType":"links","docTitle":"miskomega.com","heading":"MiskOmega DVaBoi","seoDesc":"MiskOmega DVaBoi Femboy Model Game Director Design Studio","seoUrl":"https://www.miskomega.com/","seoImg":"","twitterCard":"summary","embedSafe":false,"baseBlank":false,"showRet":false,"retLabel":"[RETURN TO MISKOMEGA HOME]","retUrl":"../miskomega.com/index.html","showStatus":true,"statusText":"Live on Kick","statusUrl":"https://kick.com/dvaboi","statusNewTab":true,"statusNsfw":false,"cardMin":240,"cardAspect":"1 / 1","autoPicsum":true,"tint":false,"nsfwTitle":"!! WARNING: ADULT ONLY !!","nsfwMsg":"The link you are about to access contains NSFW content. Are you 18+?","footLabel":"MISKOMEGA.COM // DVaBoi - MiskOmega","footUrl":"https://miskomega.com","footTarget":"_self","footSub":"EST. 2026 - MiskOmega","favicon":"favicon.png","music":"","bgMode":"color","bgImg":"","bgDim":50,"bgPat":"hex","patOp":12,"patSyms":"","hexSize":52,"hexRot":0,"starRot":false,"patAnim":true,"font":"JetBrains Mono","scan":true,"sections":[{"name":"Social Media Links","theme":"media-grid","color":"#a3a3a3","cards":[{"index":"Support Me!","title":"Paypal","desc":"Send Me Cash!","url":"https://www.paypal.com/paypalme/dvaboi","category":"","target":"_blank","img":"https://u.cubeupload.com/DVaBoi/dvaboipaypal.png","nsfw":false,"useAccent":true,"accent":"#ffff00"},{"index":"CHAT! HELP ME GROW!","title":"Kick","desc":"ETERNALLY LIVE ON CAMERA","url":"https://kick.com/dvaboi","category":"","target":"_blank","img":"https://u.cubeupload.com/DVaBoi/DVaBoiDecember28th20.png","nsfw":false,"useAccent":true,"accent":"#00ff00"},{"index":"Subscribe to my Channel!","title":"YouTube","desc":"VOD Archive","url":"https://www.youtube.com/@FollowDVaBoi","category":"","target":"_blank","img":"https://u.cubeupload.com/DVaBoi/dvaboiyt1112.png","nsfw":false,"useAccent":true,"accent":"#ff0000"},{"index":"DVaBoi X Twitter","title":"X","desc":"Twitter","url":"https://x.com/DVaBoi","category":"","target":"_blank","img":"https://u.cubeupload.com/DVaBoi/xxxxx.png","nsfw":false,"useAccent":true,"accent":"#007fff"},{"index":"See EVERYTHING BE WARNED!","title":"NSFW MODELING","desc":"Adult content. [NSFW]","url":"https://www.miskomega.com/dvaboinsfw","category":"","target":"_self","img":"https://u.cubeupload.com/DVaBoi/DVaBoiJune20th2023Th.png","nsfw":true,"useAccent":true,"accent":"#ff007a"}]},{"name":"Interactive Media Development","theme":"media-grid","color":"#a3a3a3","cards":[{"index":"Game Development","title":"Games","desc":"Godot Gemini HTML","url":"https://www.miskomega.com/games","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#007fff"},{"index":"Comic Book Development","title":"Comics","desc":"Gemini","url":"https://www.miskomega.com/comics","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#ff0000"},{"index":"Character Development","title":"Character Gallery","desc":"Gemini / Chat GPT / Grok","url":"https://www.miskomega.com/charactergallery","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#ff007f"},{"index":"Urban City Roleplay","title":"GTA Roleplay","desc":"Scripts / Item Images","url":"https://www.miskomega.com/gtaroleplay","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#7f00ff"},{"index":"Animation Development","title":"Animated Universe","desc":"Sora 2 / Gemini / Grok","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#ff007f"},{"index":"Live Action Development","title":"Cinematic Universe","desc":"Sora 2 / Gemini / Grok","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#007fff"},{"index":"Music Development","title":"Music","desc":"Udio / Gemini","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#007fff"},{"index":"Text to Speech","title":"Voice Actors","desc":"ElevenLabs / Chatterbox","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":false,"accent":"#007fff"}]},{"name":"MEDIA DATABASES","theme":"media-grid","color":"#a3a3a3","cards":[{"index":"Database","title":"Movies","desc":"Articles Reviews","url":"https://www.miskomega.com/movies","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#007fff"},{"index":"Database","title":"TV Shows","desc":"Articles Reviews","url":"https://www.miskomega.com/tvshows","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#ff0000"},{"index":"Database","title":"Anime","desc":"Articles Reviews","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#ff0000"},{"index":"Database","title":"Audio Books","desc":"Articles Reviews","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#7f00ff"},{"index":"Popular Mechanics","title":"Science & Engineering","desc":"Articles","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":false,"accent":"#ff0000"},{"index":"History","title":"History","desc":"Articles","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":false,"accent":"#ff0000"},{"index":"Public Figures","title":"People","desc":"Articles","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":false,"accent":"#ff0000"},{"index":"Places","title":"Places","desc":"Articles","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":false,"accent":"#ff0000"},{"index":"Fictional Characters","title":"Fictional Characters","desc":"Articles","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#ff0000"},{"index":"Database","title":"Pokemon","desc":"Articles","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#ffff00"},{"index":"Database","title":"Guns","desc":"Articles","url":"","category":"","target":"_self","img":"","nsfw":false,"useAccent":true,"accent":"#0000ff"}]}],"bg":"#050505","surface":"#0f0f0f","border":"#1e1e1e","borderActive":"#404040","textMain":"#ffffff","textDim":"#808080","termGreen":"#00ff41","dvaPink":"#ff007a","patCol":"#00ff41","bg_m":"solid","bg_2":"#ffffff","bg_t":6,"surface_m":"solid","surface_2":"#ffffff","surface_t":6,"border_m":"solid","border_2":"#ffffff","border_t":6,"borderActive_m":"solid","borderActive_2":"#ffffff","borderActive_t":6,"textMain_m":"solid","textMain_2":"#ffffff","textMain_t":6,"textDim_m":"solid","textDim_2":"#ffffff","textDim_t":6,"termGreen_m":"solid","termGreen_2":"#ffffff","termGreen_t":6,"dvaPink_m":"solid","dvaPink_2":"#ffffff","dvaPink_t":6}</script>
 </body>
 </html>
